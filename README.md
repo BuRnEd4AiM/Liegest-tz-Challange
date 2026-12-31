@@ -11,7 +11,7 @@ Die App ist privat und fragt beim ersten Öffnen nach einem Code. Der Code steht
 - **iPhone:** Link in Safari öffnen, Teilen, „Zum Home-Bildschirm“.
 - **Android:** Link in Chrome öffnen, Menü, „App installieren“ oder „Zum Startbildschirm hinzufügen“.
 
-Danach Name, Startdatum und Startzahl unter „Deine Challenge“ eintragen. Die Einträge liegen nur im jeweiligen Browser. Auf dem iPhone deshalb erst installieren, dann eintragen.
+Danach Name, Startdatum und Startzahl unter „Deine Challenge“ eintragen. Auf dem iPhone erst installieren, dann eintragen.
 
 ## So klappt die Erkennung
 
@@ -20,6 +20,12 @@ Danach Name, Startdatum und Startzahl unter „Deine Challenge“ eintragen. Die
 3. Oben kurz stillhalten, bis „Los!“ kommt.
 
 Das Kamerabild wird nur auf dem Handy ausgewertet und weder gespeichert noch verschickt.
+
+## Speichern und abgleichen
+
+Mit „Fertig und speichern“ landet jeder Satz auf dem Handy und, wenn der Abgleich eingeschaltet ist, im privaten Repo `Liegestuetz-Stand` (eine Datei pro Person unter `stand/`). Beide Handys zeigen dann automatisch denselben Vergleich.
+
+Einmalig einrichten: privates Repo `Liegestuetz-Stand` anlegen, einen „Fine-grained token“ nur für dieses Repo mit „Contents: Read and write“ erstellen und in der App einfügen. Danach „Einladung für Kumpel kopieren“. Der Schlüssel gehört nie in dieses Repo.
 
 ## Dateien
 

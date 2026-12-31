@@ -30,12 +30,15 @@ label{display:block;font-weight:600;margin-bottom:12px}label input,label select{
 if(self===top&&!/claude/.test(location.host)&&!ok)document.documentElement.className='locked'}
 </script></head><body>
 <style>#gate{display:none}.locked #gate{display:block;max-width:420px;margin:auto;padding:18vh 20px 40px}#gate h1{font-size:44px;margin-bottom:14px}#gate button{width:100%}</style>
-<form id="gate"><h1>Liegestütz-Challenge</h1><p>Diese App ist privat. Mit eurem Code kommst du rein, einmal pro Handy.</p>
-<label>Code<input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+<form id="gate"><h1>Liegestütz-Challenge</h1><p>Diese App ist privat. Mit Code oder Einladung kommst du rein, einmal pro Handy.</p>
+<label>Code oder Einladung<input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
 <button class="main">Öffnen</button><p id="gateMsg" role="alert" style="margin-top:12px"></p></form>
 <script>
 {const g=document.getElementById('gate'),m=document.getElementById('gateMsg'),H='84673e0e1b897244baca012ae385178a892bc4d616df6f75f2fdb3a145e1a9fc';
-g.onsubmit=async e=>{e.preventDefault();const c=document.getElementById('code').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+g.onsubmit=async e=>{e.preventDefault();const T=document.getElementById('code').value.match(/github_pat_\w+/);
+if(T){m.textContent='Wird geprüft';try{const q=await fetch('https://api.github.com/repos/BuRnEd4AiM/Liegestuetz-Stand',{headers:{Authorization:'Bearer '+T[0]},cache:'no-store'});if(!q.ok){m.textContent='Die Einladung gilt nicht oder nicht mehr.';return}}catch{m.textContent='Keine Verbindung zu GitHub. Bist du online?';return}
+try{localStorage.setItem('liegestuetz-git',JSON.stringify(T[0]));localStorage.setItem('liegestuetz-frei',H)}catch{}location.reload();return}
+const c=document.getElementById('code').value.toLowerCase().replace(/[^a-z0-9]/g,'');
 const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('liegestuetz:'+c)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 if(h!==H){m.textContent='Der Code stimmt nicht.';return}
 try{localStorage.setItem('liegestuetz-frei',H)}catch{}document.documentElement.className='';scrollTo(0,0)}}
@@ -72,7 +75,7 @@ svg.man{display:block;width:100%;max-height:230px}
 </div></section>
 
 <style>
-#share{background:var(--dark)}
+#share{background:var(--dark)}#git,#gitSet{margin-bottom:20px}
 #msg{white-space:pre-wrap;background:#fff6ee;color:var(--dark);border-radius:4px 14px 14px;padding:14px;margin-bottom:14px;overflow-wrap:anywhere}
 .duel{display:grid;gap:14px;margin:20px 0}.duel b{display:block;margin-bottom:4px}
 .bar{display:flex;align-items:center;gap:10px;margin:4px 0}.bar span:first-child{width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -83,8 +86,10 @@ svg.man{display:block;width:100%;max-height:230px}
 <div class="row"><a class="btn main" id="wa" target="_blank" rel="noopener">Per WhatsApp schicken</a><button id="copy">Text kopieren</button><button id="native" hidden>Anders teilen</button></div>
 <p id="copyMsg" role="status" style="margin-top:8px"></p>
 <div id="duel" class="duel"></div>
-<label>Seine Nachricht hier einfügen<textarea id="paste" rows="3" placeholder="Nachricht aus WhatsApp kopieren und einfügen"></textarea></label>
-<button id="take">Stand übernehmen</button><p id="pasteMsg" role="status" style="margin-top:8px"></p>
+<div id="git" hidden><p id="gitMsg" role="status"></p><div class="row"><button id="gitNow">Jetzt abgleichen</button><button id="gitInv">Einladung für Kumpel kopieren</button><button id="gitOff">Abgleich trennen</button></div></div>
+<div id="gitSet" hidden><label>Automatisch abgleichen: GitHub-Schlüssel einfügen<input id="gitTok" type="password" autocomplete="off" placeholder="github_pat_…"></label><button id="gitOn">Abgleich einschalten</button><p id="gitSetMsg" role="status" style="margin-top:8px"></p></div>
+<div id="hand"><label>Seine Nachricht hier einfügen<textarea id="paste" rows="3" placeholder="Nachricht aus WhatsApp kopieren und einfügen"></textarea></label>
+<button id="take">Stand übernehmen</button><p id="pasteMsg" role="status" style="margin-top:8px"></p></div>
 </div></section>
 
 <style>
@@ -106,6 +111,7 @@ svg.man{display:block;width:100%;max-height:230px}
 <ul><li>Handy hochkant auf den Boden stellen, etwa eine Armlänge vor deine Hände, leicht nach hinten gelehnt.</li>
 <li>Kopf und Schultern müssen oben und unten im Bild sein. Für ausreichend Licht sorgen.</li>
 <li>Oben in der Liegestützposition kurz stillhalten. Nach dem Signalton geht es los.</li>
+<li>Reicht das Bild nicht, tippe auf „Weitwinkel an“. Der Knopf erscheint nur, wenn dein Handy das im Browser anbietet.</li>
 <li>Mehrere Sätze am Tag werden zusammengezählt.</li></ul>
 <p>Das Kamerabild wird nur auf deinem Handy ausgewertet. Es wird weder gespeichert noch verschickt.</p></div></section>
 
@@ -117,13 +123,13 @@ svg.man{display:block;width:100%;max-height:230px}
 #cnt{position:relative;text-align:center;font-size:clamp(170px,58vw,340px);line-height:.8;text-shadow:0 4px 24px #0009;pointer-events:none}
 #cnt.hit{color:var(--hit)}#cnt small{display:block;font-size:30px;line-height:1.5}
 #depth{height:14px;background:#ffffff26;margin-bottom:12px;position:relative}#depth i{display:block;height:100%;width:0;background:var(--hit)}#depth::after{content:"";position:absolute;left:62.5%;top:-4px;bottom:-4px;width:3px;background:var(--line)}
-#run .row>*{flex:1 1 90px;background:var(--dark)}#run #stop{background:var(--line);color:var(--deep)}
+#run .row>*{flex:1 1 90px;background:var(--dark)}#run #stop{flex:2 1 180px;background:var(--line);color:var(--deep)}
 </style>
 <div id="run" hidden><canvas id="view"></canvas><video id="vid" playsinline muted style="position:absolute;width:2px;height:2px;opacity:.01"></video>
 <div class="top"><div id="status" role="status"></div></div>
 <div id="cnt" class="num"><span id="cntN">0</span><small id="cntG"></small></div>
 <div class="bot"><div id="depth"><i id="depthI"></i></div>
-<div class="row"><button id="minus">−1</button><button id="plus">+1</button><button id="flip">Kamera wechseln</button><button id="stop">Fertig</button></div></div></div>
+<div class="row"><button id="minus">−1</button><button id="plus">+1</button><button id="flip">Kamera wechseln</button><button id="wide" hidden>Weitwinkel aus</button><button id="drop">Verwerfen</button><button id="stop">Fertig und speichern</button></div></div></div>
 
 <script src="counter.js"></script>
 <script>
@@ -134,12 +140,13 @@ const today=()=>iso(new Date()),num=s=>{const[y,m,d]=s.split('-');return Date.UT
 const de=s=>s.split('-').reverse().join('.');
 const lget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},lset=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let S=Object.assign({u:0,name:'',start:today(),first:1,sens:'.1',voice:'voice',cam:'user',log:{},pal:null},lget(KEY));
-let sel=today(),doc=null,run=null;
-const dayNo=d=>num(d)-num(S.start)+1,goalOf=d=>S.first+Math.max(0,dayNo(d)-1),reps=d=>S.log[d]||0,done=d=>dayNo(d)>0&&reps(d)>=goalOf(d);
-function streak(){let n=num(today()),c=0;if(!done(today()))n--;while(done(fromNum(n))){c++;n--}return c}
-const total=()=>Object.entries(S.log).reduce((a,[d,n])=>dayNo(d)>0?a+n:a,0);
+const GIT='liegestuetz-git';let sel=today(),doc=null,run=null,tok=lget(GIT);
+const dayNo=(d,s=S)=>num(d)-num(s.start)+1,goalOf=(d,s=S)=>s.first+Math.max(0,dayNo(d,s)-1),reps=(d,s=S)=>s.log[d]||0,done=(d,s=S)=>dayNo(d,s)>0&&reps(d,s)>=goalOf(d,s);
+const setLog=(d,n)=>{S.log[d]=n;(S.t=S.t||{})[d]=Date.now()};
+function streak(s=S){let n=num(today()),c=0;if(!done(today(),s))n--;while(done(fromNum(n),s)){c++;n--}return c}
+const total=(s=S)=>Object.entries(s.log).reduce((a,[d,n])=>dayNo(d,s)>0?a+n:a,0);
 let writing=Promise.resolve();
-function save(){S.u=Date.now();lset(KEY,S);if(doc){const c=JSON.parse(JSON.stringify(S));writing=writing.then(()=>doc.set(c)).catch(()=>{})}render()}
+function save(){S.u=Date.now();lset(KEY,S);if(doc){const c=JSON.parse(JSON.stringify(S));writing=writing.then(()=>doc.set(c)).catch(()=>{})}render();sync()}
 
 // Figur: k=0 oben, k=1 unten
 function man(k){const sy=78+48*k,sx=258+6*k,hipx=150,hipy=(148+sy)/2-6,ex=sx-6-34*k,ey=(sy+156)/2-6*k;
@@ -161,22 +168,56 @@ $('goalText').textContent=n<1?`${S.first===1?'Liegestütz':'Liegestütze'} an Ta
 $('msg').textContent=msg();$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());
 $('streak').textContent=streak();$('total').textContent=total();
 const D=$('duel');D.replaceChildren();
-if(S.pal){const p=S.pal;D.append(bars('Gesamt',total(),p.total),bars('Tage in Folge',streak(),p.streak),bars(p.date===t?'Heute':`Du heute, ${p.name} am ${de(p.date)}`,reps(t),p.reps))}
-else D.textContent='Sobald du eine Nachricht von ihm einfügst, siehst du hier euren Vergleich.';
+if(S.pal){const p=S.pal.log?{name:S.pal.name,total:total(S.pal),streak:streak(S.pal),reps:reps(t,S.pal),date:t}:S.pal;D.append(bars('Gesamt',total(),p.total),bars('Tage in Folge',streak(),p.streak),bars(p.date===t?'Heute':`Du heute, ${p.name} am ${de(p.date)}`,reps(t),p.reps))}
+else D.textContent=tok?'Sobald dein Kumpel seinen Namen eingetragen hat, erscheint hier euer Vergleich.':'Sobald du eine Nachricht von ihm einfügst, siehst du hier euren Vergleich.';
 const end=Math.max(num(S.start)+27,num(t)+6),from=Math.max(num(S.start),end-41);let h='';
 for(let i=from;i<=end;i++){const d=fromNum(i),fut=i>num(t);h+=`<button data-d="${d}" ${fut?'disabled style="opacity:.6"':''} class="${done(d)?'ok':reps(d)?'part':''} ${d===sel?'sel':''}" aria-label="${de(d)}: ${reps(d)} von ${goalOf(d)}"><b>${fut?goalOf(d):reps(d)+'/'+goalOf(d)}</b>${d.slice(8)}.${d.slice(5,7)}.</button>`}
 $('cal').innerHTML=h;$('edit').hidden=dayNo(sel)<1||sel>t;$('editLab').textContent=`Liegestütze am ${de(sel)}`;if(document.activeElement!==$('editN'))$('editN').value=reps(sel)}
 function fill(){for(const k of['name','start','first','sens','voice'])$(k).value=S[k]}
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=b.dataset.d;$('editN').blur();render()}};
-$('editSave').onclick=()=>{S.log[sel]=Math.min(999,Math.max(0,Math.round(+$('editN').value||0)));save()};
+$('editSave').onclick=()=>{setLog(sel,Math.min(999,Math.max(0,Math.round(+$('editN').value||0))));save()};
 $('saveSet').onclick=()=>{const f=Math.round(+$('first').value);if(!$('start').value||!(f>=1&&f<=500)){$('setMsg').textContent='Bitte Datum und eine Zahl von 1 bis 500 eintragen.';return}
-S.name=$('name').value.trim().replace(/ · /g,' ');S.start=$('start').value;S.first=f;S.sens=$('sens').value;S.voice=$('voice').value;sel=today();save();$('setMsg').textContent='Gespeichert.'};
+S.name=$('name').value.trim().replace(/ · /g,' ');S.start=$('start').value;S.first=f;S.cu=Date.now();S.sens=$('sens').value;S.voice=$('voice').value;sel=today();save();$('setMsg').textContent='Gespeichert.'};
 $('toShare').onclick=()=>$('share').scrollIntoView({behavior:'smooth'});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());$('copyMsg').textContent='Kopiert.'}catch{$('copyMsg').textContent='Kopieren ging nicht. Text oben markieren und kopieren.'}};
 if(hosted&&navigator.share){$('native').hidden=false;$('native').onclick=()=>navigator.share({text:msg()}).catch(()=>{})}
 $('take').onclick=()=>{const v=$('paste').value,a=v.match(/(?:^|\n)(?:\[[^\]]*\][^:\n]*: )?([^\n]+?) · Tag (\d+) \((\d\d)\.(\d\d)\.(\d{4})\)/),b=v.match(/(\d+) von (\d+) Liege/),c=v.match(/Serie: (\d+) · Gesamt: (\d+)/);
 if(!a||!b||!c){$('pasteMsg').textContent='Das sieht nicht nach einer Nachricht aus der App aus. Bitte den ganzen Text einfügen.';return}
 S.pal={name:a[1].slice(0,24),date:`${a[5]}-${a[4]}-${a[3]}`,reps:+b[1],goal:+b[2],streak:+c[1],total:+c[2]};$('paste').value='';$('pasteMsg').textContent=`Stand von ${S.pal.name} übernommen.`;save()};
+
+// Abgleich über GitHub: jede Person hat eine eigene Datei im privaten Repo Liegestuetz-Stand
+const API='https://api.github.com/repos/BuRnEd4AiM/Liegestuetz-Stand';
+const slug=n=>n.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const enc=o=>{let b='';for(const c of new TextEncoder().encode(JSON.stringify(o,null,1)))b+=String.fromCharCode(c);return btoa(b)},dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+async function gh(path,opt={}){const q=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});if(q.status===404&&!opt.method)return null;if(!q.ok)throw Object.assign(Error('GitHub '+q.status),{status:q.status});return q.json()}
+const clean=o=>{const log={},t={};for(const[d,n]of Object.entries(o?.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(d)&&n>=0){log[d]=Math.min(999,Math.round(+n));t[d]=+o.t?.[d]||0}
+return{name:String(o?.name||'Kumpel').slice(0,24),start:/^\d{4}-\d\d-\d\d$/.test(o?.start)?o.start:today(),first:Math.min(500,Math.max(1,Math.round(+o?.first||1))),cu:+o?.cu||0,log,t}};
+const gmsg=s=>$('gitMsg').textContent=s;
+function gitView(){$('git').hidden=!hosted||!tok;$('gitSet').hidden=!hosted||!!tok;$('hand').hidden=!!tok}
+let busy=null,again=false,timer;
+function sync(ms=400){if(!hosted||!tok)return;clearTimeout(timer);timer=setTimeout(doSync,ms)}
+async function doSync(){if(busy){again=true;return}busy=true;gmsg('Wird abgeglichen');
+try{for(let i=0;;i++)try{await step();break}catch(e){if(i<2&&(e.status===409||e.status===422))continue;throw e}
+if(S.name)gmsg(`Auf GitHub gespeichert um ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`)}
+catch(e){gmsg(e.status===401?'Der GitHub-Schlüssel ist abgelaufen oder ungültig. Bitte trennen und neu einrichten.':e.status===403||e.status===404?'GitHub lässt das Speichern nicht zu. Der Schlüssel braucht „Contents: Read and write“ für Liegestuetz-Stand.':'Gerade keine Verbindung zu GitHub. Auf dem Handy ist alles gespeichert, der Abgleich folgt später.')}
+busy=null;if(again){again=false;sync()}}
+async function step(){const list=(await gh('/contents/stand'))||[],mine=slug(S.name)+'.json';let sha,pal=null;
+for(const f of list.filter(f=>/^[a-z0-9-]+\.json$/.test(f.name))){const x=await gh('/contents/stand/'+f.name);if(!x)continue;let o;try{o=clean(dec(x.content))}catch{continue}
+if(S.name&&f.name===mine){sha=x.sha;S.t=S.t||{};var same=JSON.stringify(o);for(const d in o.log)if(!(d in S.log)||o.t[d]>(S.t[d]||0)){S.log[d]=o.log[d];S.t[d]=o.t[d]}if(o.cu>(S.cu||0)){S.start=o.start;S.first=o.first;S.cu=o.cu;fill()}}
+else if(f.name!==S.file){const u=Math.max(o.cu,...Object.values(o.t),0);if(!pal||u>pal.u)pal={...o,u}}}
+if(pal)S.pal=pal;lset(KEY,S);render();
+if(!S.name){gmsg('Trag oben noch deinen Namen ein und speichere, dann geht der Abgleich los.');return}
+const me=clean(S),sort=o=>JSON.stringify(Object.entries(o.log).sort())+JSON.stringify(Object.entries(o.t).sort())+o.name+o.start+o.first+o.cu;
+if(!sha||sort(JSON.parse(same))!==sort(me))await gh('/contents/stand/'+mine,{method:'PUT',body:JSON.stringify({message:`${S.name}: ${reps(today())} am ${de(today())}`,content:enc(me),sha})});
+if(S.file&&S.file!==mine){const f=list.find(f=>f.name===S.file);if(f)await gh('/contents/stand/'+S.file,{method:'DELETE',body:JSON.stringify({message:'Umbenannt',sha:f.sha})})}
+S.file=mine;lset(KEY,S)}
+$('gitNow').onclick=()=>sync(0);
+$('gitOn').onclick=async()=>{const T=$('gitTok').value.match(/github_pat_\w+/),o=$('gitSetMsg');if(!T){o.textContent='Der Schlüssel beginnt mit github_pat_.';return}o.textContent='Wird geprüft';tok=T[0];
+try{if(!await gh('')){tok=null;o.textContent='Kein Zugriff auf Liegestuetz-Stand. Gibt es das Repo, und ist es beim Schlüssel ausgewählt?';return}}catch(e){tok=null;o.textContent=e.status===401?'GitHub kennt diesen Schlüssel nicht.':'Keine Verbindung zu GitHub.';return}
+lset(GIT,tok);$('gitTok').value='';o.textContent='';gitView();render();sync(0)};
+$('gitOff').onclick=()=>{tok=null;lset(GIT,null);gitView();render()};
+$('gitInv').onclick=async()=>{try{await navigator.clipboard.writeText(`Liegestütz-Challenge\n1. Link öffnen: ${location.href.split(/[?#]/)[0]}\n2. Diesen Code einfügen (nicht weitergeben):\n${tok}`);gmsg('Einladung kopiert. Schick sie nur deinem Kumpel.')}catch{gmsg('Kopieren ging nicht.')}};
+addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!run)sync()});
 
 // Ton
 let ac;const beep=(f=880,d=.12)=>{if(S.voice==='off'||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)};
@@ -197,8 +238,8 @@ const small=document.createElement('canvas');small.width=small.height=192;const 
 async function pose(m,v){const w=v.videoWidth,h=v.videoHeight,k=192/Math.max(w,h);sx.fillRect(0,0,192,192);sx.drawImage(v,(192-w*k)/2,(192-h*k)/2,w*k,h*k);
 const o=tf.tidy(()=>m.predict(tf.browser.fromPixels(small).toInt().expandDims()));const a=await o.data();o.dispose();return Array.from({length:17},(_,i)=>[a[i*3],a[i*3+1],a[i*3+2]])}
 function draw(v,p){const c=$('view'),W=c.clientWidth,H=c.clientHeight,r=Math.min(devicePixelRatio||1,1.5);if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
-const x=c.getContext('2d'),w=v.videoWidth,h=v.videoHeight,k=Math.max(c.width/w,c.height/h),ox=(c.width-w*k)/2,oy=(c.height-h*k)/2;
-x.setTransform(1,0,0,1,0,0);if(run.facing==='user')x.setTransform(-1,0,0,1,c.width,0);x.drawImage(v,ox,oy,w*k,h*k);if(!p)return;
+const x=c.getContext('2d'),w=v.videoWidth,h=v.videoHeight,k=Math.min(c.width/w,c.height/h),ox=(c.width-w*k)/2,oy=(c.height-h*k)/2;
+x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(run.facing==='user')x.setTransform(-1,0,0,1,c.width,0);x.drawImage(v,ox,oy,w*k,h*k);if(!p)return;
 const M=Math.max(w,h),P=i=>[ox+(p[i][1]*M-(M-w)/2)*k,oy+(p[i][0]*M-(M-h)/2)*k];x.strokeStyle=x.fillStyle='#ffd23f';x.lineWidth=5*r;
 for(const[a,b]of[[5,6],[5,7],[7,9],[6,8],[8,10]])if(p[a][2]>.3&&p[b][2]>.3){x.beginPath();x.moveTo(...P(a));x.lineTo(...P(b));x.stroke()}
 for(let i=0;i<11;i++)if(p[i][2]>.3){x.beginPath();x.arc(...P(i),(i<5?4:8)*r,0,7);x.fill()}}
@@ -207,29 +248,36 @@ const st=s=>{if($('status').textContent!==s)$('status').textContent=s};
 function count(n,loud=true){if(!run)return;run.n=Math.max(0,n);$('cntN').textContent=run.n;lset(RUN,{d:run.date,n:run.n});const left=run.goal-run.n;$('cntG').textContent=left>0?`noch ${left}`:'Tagesziel geschafft';
 if(!loud)return;$('cnt').classList.add('hit');setTimeout(()=>$('cnt').classList.remove('hit'),260);beep(left===0?1320:880,left===0?.5:.12);say(left===0?`${run.n}. Tagesziel geschafft!`:String(run.n))}
 function open(tap){ac=ac||new(self.AudioContext||self.webkitAudioContext)();ac.resume?.();say(' ');const d=today();
-run={tap,n:0,date:d,goal:Math.max(1,goalOf(d)-reps(d)),facing:S.cam,last:0};if(done(d))run.goal=1;$('run').hidden=false;$('flip').hidden=$('depth').hidden=tap;document.body.style.overflow='hidden';count(0,false);if(done(d))$('cntG').textContent='Bonus';
+run={tap,n:0,date:d,goal:Math.max(1,goalOf(d)-reps(d)),facing:S.cam,last:0};if(done(d))run.goal=1;$('run').hidden=false;$('flip').hidden=$('depth').hidden=tap;$('wide').hidden=true;document.body.style.overflow='hidden';count(0,false);if(done(d))$('cntG').textContent='Bonus';
 navigator.wakeLock?.request('screen').then(l=>{if(run)run.lock=l;else l.release()}).catch(()=>{})}
-function close(){const r=run;if(!r)return;run=null;r.stream?.getTracks().forEach(t=>t.stop());$('vid').srcObject=null;r.lock?.release?.().catch(()=>{});$('run').hidden=true;document.body.style.overflow='';lset(RUN,null);
-if(r.n){S.log[r.date]=(S.log[r.date]||0)+r.n;save();if(done(r.date))$('share').scrollIntoView()}}
-$('stop').onclick=close;$('minus').onclick=()=>count(run.n-1,false);$('plus').onclick=()=>count(run.n+1,false);
+function close(keep){const r=run;if(!r)return;run=null;r.stream?.getTracks().forEach(t=>t.stop());$('vid').srcObject=null;r.lock?.release?.().catch(()=>{});$('run').hidden=true;document.body.style.overflow='';lset(RUN,null);
+if(r.n&&keep!==false){setLog(r.date,(S.log[r.date]||0)+r.n);save();if(done(r.date))$('share').scrollIntoView()}}
+$('stop').onclick=()=>close();$('drop').onclick=()=>close(false);$('minus').onclick=()=>count(run.n-1,false);$('plus').onclick=()=>count(run.n+1,false);
 $('tapGo').onclick=()=>{open(true);const c=$('view');c.getContext('2d').clearRect(0,0,c.width,c.height);st('Handy flach unter dein Gesicht legen. Jedes Mal unten mit der Nase tippen.')};
 $('run').addEventListener('pointerdown',e=>{if(!run?.tap||e.target.closest('.bot'))return;const t=performance.now();if(t-run.last<600)return;run.last=t;count(run.n+1)});
 
-async function camera(r){r.stream?.getTracks().forEach(t=>t.stop());const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:r.facing,width:{ideal:640},height:{ideal:480}}});if(run!==r){s.getTracks().forEach(t=>t.stop());return}r.stream=s;$('vid').srcObject=s;await $('vid').play()}
+async function camera(r){r.stream?.getTracks().forEach(t=>t.stop());const size={width:{ideal:640},height:{ideal:480}},get=v=>navigator.mediaDevices.getUserMedia({audio:false,video:{...v,...size}});let s=await get({facingMode:r.facing});
+// Weitwinkel: eigene Ultraweitwinkel-Kamera, falls der Browser eine anbietet, sonst kleinster Zoom
+r.canWide=false;try{const side=r.facing==='user'?/front|vorder|user/i:/back|rück|rear|environment/i,on=S.wide!==false,w=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='videoinput'&&side.test(d.label)&&/ultra|weitwinkel.*(?:0[.,]5|groß)/i.test(d.label));
+if(w){r.canWide=true;if(on&&s.getVideoTracks()[0].getSettings().deviceId!==w.deviceId){s.getTracks().forEach(t=>t.stop());try{s=await get({deviceId:{exact:w.deviceId}})}catch{r.canWide=false;s=await get({facingMode:r.facing})}}}
+else{const t=s.getVideoTracks()[0],z=t.getCapabilities?.().zoom,def=Math.max(1,t.getSettings().zoom||1);if(z&&z.min<def){r.canWide=true;await t.applyConstraints({advanced:[{zoom:on?z.min:def}]})}}}catch{}
+if(run!==r){s.getTracks().forEach(t=>t.stop());return}r.stream=s;$('wide').hidden=!r.canWide;$('wide').textContent=S.wide!==false?'Weitwinkel aus':'Weitwinkel an';$('vid').srcObject=s;await $('vid').play()}
 const noCam=e=>{const n=e?.name;return!navigator.mediaDevices||n==='NotAllowedError'||n==='SecurityError'?'Kein Kamerazugriff. In der Claude-App geht die Kamera nicht: Öffne den Link in Safari oder Chrome und erlaube die Kamera. Falls die Seite nach dem Erlauben neu lädt, tippe einfach noch mal auf Start.':n==='NotFoundError'?'Keine Kamera gefunden.':n==='NotReadableError'?'Die Kamera wird gerade von einer anderen App benutzt.':'Erkennung konnte nicht starten: '+(e?.message||e)};
 $('go').onclick=async()=>{open(false);const r=run;st('Kamera startet');
 try{if(!navigator.mediaDevices)throw{name:'NotAllowedError'};await camera(r);const v=$('vid');let ready=false,m;const pre=()=>{if(run===r&&!ready){if(v.videoWidth)draw(v);requestAnimationFrame(pre)}};pre();
 m=await loadModel(st);ready=true;const c=r.c=new RepCounter(+S.sens);loop(r,m,v,c)}catch(e){if(run===r){r.stream?.getTracks().forEach(t=>t.stop());st(noCam(e))}}};
-$('flip').onclick=async()=>{const r=run;r.facing=S.cam=r.facing==='user'?'environment':'user';try{await camera(r);r.c?.reset();lset(KEY,S)}catch(e){st(noCam(e))}};
+const reCam=async()=>{const r=run;if(!r||r.sw)return;r.sw=true;try{await camera(r);r.c?.reset();lset(KEY,S)}catch(e){st(noCam(e))}r.sw=false};
+$('flip').onclick=()=>{if(!run||run.sw)return;run.facing=S.cam=run.facing==='user'?'environment':'user';reCam()};
+$('wide').onclick=()=>{if(!run||run.sw)return;S.wide=S.wide===false;reCam()};
 async function loop(r,m,v,c){let hint=0;while(run===r){try{if(v.readyState>=2&&v.videoWidth&&!document.hidden){const p=await pose(m,v);if(run!==r)return;const t=performance.now(),e=c.update(p,t);draw(v,p);
 if(e==='ready'){st('Los!');beep(1200,.3);say('Los');hint=t+1200}if(e==='rep'){count(run.n+1);hint=0}if(e==='shallow'){st('Tiefer runter!');beep(300,.2);hint=t+1500}if(e==='lost'){beep(400,.25);hint=0}
 if(t>hint)st(c.state==='search'?(t-c.seen<400?'Oben stillhalten':'Kopf und Schultern ins Bild bringen'):c.state==='down'?'Und hoch':'Runter');
 $('depthI').style.width=c.state==='search'?'0':Math.max(0,Math.min(100,c.d/c.need()*62.5))+'%'}}catch(e){st('Erkennung unterbrochen: '+e.message)}
 await new Promise(q=>requestAnimationFrame(q))}}
 
-const old=lget(RUN);if(old?.n){S.log[old.d]=(S.log[old.d]||0)+old.n;lset(RUN,null);S.u=Date.now();lset(KEY,S)}
+const old=lget(RUN);if(old?.n){setLog(old.d,(S.log[old.d]||0)+old.n);lset(RUN,null);S.u=Date.now();lset(KEY,S)}
 {const warm=()=>{if(document.documentElement.classList.contains('locked'))setTimeout(warm,1500);else files().catch(()=>{})};setTimeout(warm,1200)}
-fill();render();if(lget(KEY))$('setMsg').textContent='';
+fill();render();gitView();sync();
 let shown=today();setInterval(()=>{if(today()!==shown&&!run){if(sel===shown)sel=today();shown=today();render()}},20000);
 (async()=>{try{if(!self.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(!db||!id)return;const d=db.doc(`data/users/${id}/state`);
 const s=await d.get();if(s.metadata?.fromCache)return;doc=d;const o=s.exists?s.data():null;if(o&&o.u>S.u){S=Object.assign(S,JSON.parse(JSON.stringify(o)));lset(KEY,S);fill();render()}else if(S.u)save()}catch{}})();

@@ -23,7 +23,8 @@ class RepCounter {
   }
   need() {
     const s = [...this.peaks].sort((a, b) => a - b);
-    return Math.max(this.min, s.length ? 0.55 * s[s.length >> 1] : 0);
+    const far = this.base && this.base.sw ? Math.min(1, Math.max(0.5, this.base.sw / 0.25)) : 1; // Weitwinkel: kleiner im Bild
+    return Math.max(this.min * far, s.length ? 0.55 * s[s.length >> 1] : 0);
   }
   // Rückgabe: 'ready' | 'rep' | 'shallow' | 'lost' | null
   update(p, t) {
