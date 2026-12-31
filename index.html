@@ -212,7 +212,7 @@ function sync(ms=400){if(!hosted||!tok)return;clearTimeout(timer);timer=setTimeo
 async function doSync(){if(busy){again=true;return}busy=true;$('gitMsg').textContent='Wird abgeglichen';
 try{for(let i=0;;i++)try{await step();break}catch(e){if(i<2&&(e.status===409||e.status===422))continue;throw e}
 if(S.name&&tok)gmsg(`Auf GitHub gespeichert um ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`)}
-catch(e){gmsg(e.status===401?'Der GitHub-Schlüssel ist abgelaufen oder ungültig. Bitte trennen und neu einrichten.':e.status===403||e.status===404?'GitHub lässt das Speichern nicht zu. Der Schlüssel braucht „Contents: Read and write“ für Liegestuetz-Stand.':'Gerade keine Verbindung zu GitHub. Auf dem Handy ist alles gespeichert, der Abgleich folgt später.',true)}
+catch(e){const old=e.status===401&&lget('liegestuetz-gast')==='kumpel';$('note').onclick=old?()=>{try{localStorage.removeItem('liegestuetz-frei')}catch{}location.reload()}:null;gmsg(old?'Einladung abgelaufen. Hier tippen und eine neue einfügen.':e.status===401?'Der GitHub-Schlüssel ist abgelaufen oder ungültig. Bitte trennen und neu einrichten.':e.status===403||e.status===404?'GitHub lässt das Speichern nicht zu. Der Schlüssel braucht „Contents: Read and write“ für Liegestuetz-Stand.':'Gerade keine Verbindung zu GitHub. Auf dem Handy ist alles gespeichert, der Abgleich folgt später.',true)}
 busy=null;if(again){again=false;sync()}}
 async function step(){const list=(await gh('/contents/stand'))||[],mine=slug(S.name)+'.json';let sha,pal=null;
 for(const f of list.filter(f=>/^[a-z0-9-]+\.json$/.test(f.name))){const x=await gh('/contents/stand/'+f.name);if(!x)continue;let o;try{o=clean(dec(x.content))}catch{continue}
