@@ -37,7 +37,7 @@ if(self===top&&!/claude/.test(location.host)&&!ok)document.documentElement.class
 {const g=document.getElementById('gate'),m=document.getElementById('gateMsg'),H='84673e0e1b897244baca012ae385178a892bc4d616df6f75f2fdb3a145e1a9fc';
 g.onsubmit=async e=>{e.preventDefault();const T=document.getElementById('code').value.match(/github_pat_\w+/);
 if(T){m.textContent='Wird geprüft';try{const q=await fetch('https://api.github.com/repos/BuRnEd4AiM/Liegestuetz-Stand',{headers:{Authorization:'Bearer '+T[0]},cache:'no-store'});if(!q.ok){m.textContent='Die Einladung gilt nicht oder nicht mehr.';return}}catch{m.textContent='Keine Verbindung zu GitHub. Bist du online?';return}
-try{localStorage.setItem('liegestuetz-git',JSON.stringify(T[0]));localStorage.setItem('liegestuetz-gast','1');localStorage.setItem('liegestuetz-frei',H)}catch{}location.reload();return}
+try{localStorage.setItem('liegestuetz-git',JSON.stringify(T[0]));const N=document.getElementById('code').value.match(/Name: (.+)$/);if(N){localStorage.setItem('liegestuetz-gast','"kumpel"');if(!localStorage.getItem('liegestuetz-v1'))localStorage.setItem('liegestuetz-einladung',JSON.stringify(N[1].trim().slice(0,24)))}localStorage.setItem('liegestuetz-frei',H)}catch{}location.reload();return}
 const c=document.getElementById('code').value.toLowerCase().replace(/[^a-z0-9]/g,'');
 const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('liegestuetz:'+c)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 if(h!==H){m.textContent='Der Code stimmt nicht.';return}
@@ -70,8 +70,11 @@ svg.man{display:block;width:100%;flex:1 1 120px;min-height:110px;max-height:230p
 <div id="cfg" hidden><div id="cfgHead"><div class="in"><h2 style="margin:0">Einstellungen</h2><button id="cfgX">Zurück</button></div></div>
 
 <style>#setup{background:var(--deep)}</style>
+<section><div class="in" style="padding-bottom:20px"><h2>Zurücksetzen</h2>
+<div class="row"><button id="zeroDay">Heute auf 0</button><button id="zeroAll">Alles auf 0</button></div><p id="zeroMsg" role="status" style="margin:10px 0 0"></p></div></section>
 <section id="setup"><div class="in"><h2>Deine Challenge</h2>
 <label>Dein Name<input id="name" maxlength="24" autocomplete="given-name"></label>
+<label>Name deines Kumpels<input id="palName" maxlength="24" autocomplete="off"></label>
 <div class="row"><label>Tag 1 ist am<input id="start" type="date"></label><label>Liegestütze an Tag 1<input id="first" type="number" inputmode="numeric" min="1" max="500"></label></div>
 <div class="row"><label>So tief musst du runter<select id="sens"><option value=".07">Locker</option><option value=".1">Normal</option><option value=".15">Streng</option></select></label>
 <label>Ansage<select id="voice"><option value="voice">Stimme zählt laut</option><option value="beep">Nur Ton</option><option value="off">Stumm</option></select></label></div>
@@ -168,20 +171,23 @@ w.innerHTML='<h2></h2><div class="num now"></div><div></div><div class="num all"
 function render(){const t=today(),n=dayNo(t),p=S.pal,g=s=>dayNo(t,s)>0?goalOf(t,s):0;
 $('day').textContent=n<1?`Start am ${de(S.start)}`:`Tag ${n}`;
 const B=[person(S.name||'Du',reps(t),g(S),total())];
+if(!p&&S.palName)B.push(person(S.palName,0,g(S),0));
 if(p)B.push(p.log?person(p.name,reps(t,p),g(p),total(p)):person(p.name,p.date===t?p.reps:0,p.date===t?p.goal:0,p.total));
 $('board').replaceChildren(...B);
-$('hello').hidden=!!S.name||!hosted;$('go').hidden=!S.name&&hosted;$('gear').hidden=!!lget('liegestuetz-gast');
+$('hello').hidden=!!S.name||!hosted;$('go').hidden=!S.name&&hosted;$('gear').hidden=lget('liegestuetz-gast')==='kumpel';$('gitInv').textContent=`Einladung für ${S.palName||S.pal?.name||'Kumpel'} kopieren`;
 $('msg').textContent=msg();$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());
 $('streak').textContent=streak();$('total').textContent=total();
 const end=Math.max(num(S.start)+27,num(t)+6),from=Math.max(num(S.start),end-41);let h='';
 for(let i=from;i<=end;i++){const d=fromNum(i),fut=i>num(t);h+=`<button data-d="${d}" ${fut?'disabled style="opacity:.6"':''} class="${done(d)?'ok':reps(d)?'part':''} ${d===sel?'sel':''}" aria-label="${de(d)}: ${reps(d)} von ${goalOf(d)}"><b>${fut?goalOf(d):reps(d)+'/'+goalOf(d)}</b>${d.slice(8)}.${d.slice(5,7)}.</button>`}
 $('cal').innerHTML=h;$('edit').hidden=dayNo(sel)<1||sel>t;$('editLab').textContent=`Liegestütze am ${de(sel)}`;if(document.activeElement!==$('editN'))$('editN').value=reps(sel)}
-function fill(){for(const k of['name','start','first','sens','voice'])$(k).value=S[k]}
+function fill(){for(const k of['name','start','first','sens','voice'])$(k).value=S[k];$('palName').value=S.palName||S.pal?.name||''}
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=b.dataset.d;$('editN').blur();render()}};
 $('editSave').onclick=()=>{setLog(sel,Math.min(999,Math.max(0,Math.round(+$('editN').value||0))));save()};
 $('saveSet').onclick=()=>{const f=Math.round(+$('first').value);if(!$('start').value||!(f>=1&&f<=500)){$('setMsg').textContent='Bitte Datum und eine Zahl von 1 bis 500 eintragen.';return}
-S.name=$('name').value.trim().replace(/ · /g,' ');S.start=$('start').value;S.first=f;S.cu=Date.now();S.sens=$('sens').value;S.voice=$('voice').value;sel=today();save();$('setMsg').textContent='Gespeichert.'};
+S.name=$('name').value.trim().replace(/ · /g,' ');S.palName=$('palName').value.trim();S.start=$('start').value;S.first=f;S.cu=Date.now();S.sens=$('sens').value;S.voice=$('voice').value;sel=today();save();$('setMsg').textContent='Gespeichert.'};
 $('gear').onclick=()=>{fill();$('cfg').hidden=false;$('cfg').scrollTop=0;document.body.style.overflow='hidden'};
+for(const[id,q,what]of[['zeroDay','Heute wirklich auf 0?',()=>setLog(today(),0)],['zeroAll','Wirklich alles auf 0?',()=>{for(const d of new Set([...Object.keys(S.log),today()]))setLog(d,0)}]]){const b=$(id),txt=b.textContent;let t;
+b.onclick=()=>{clearTimeout(t);if(b.textContent===txt){b.textContent=q;t=setTimeout(()=>b.textContent=txt,4000);return}b.textContent=txt;what();lset(RUN,null);save();$('zeroMsg').textContent=id==='zeroAll'?'Alles steht auf 0.':'Heute steht auf 0.'}}
 $('cfgX').onclick=()=>{$('cfg').hidden=true;document.body.style.overflow=''};
 $('hello').onsubmit=e=>{e.preventDefault();const n=$('helloName').value.trim().replace(/ · /g,' ');if(!n)return;S.name=n;
 if(!S.cu&&S.pal?.log){S.start=S.pal.start;S.first=S.pal.first}S.cu=Date.now();save()};
@@ -211,7 +217,7 @@ async function step(){const list=(await gh('/contents/stand'))||[],mine=slug(S.n
 for(const f of list.filter(f=>/^[a-z0-9-]+\.json$/.test(f.name))){const x=await gh('/contents/stand/'+f.name);if(!x)continue;let o;try{o=clean(dec(x.content))}catch{continue}
 if(S.name&&f.name===mine){sha=x.sha;S.t=S.t||{};var same=JSON.stringify(o);for(const d in o.log)if(!(d in S.log)||o.t[d]>(S.t[d]||0)){S.log[d]=o.log[d];S.t[d]=o.t[d]}if(o.cu>(S.cu||0)){S.start=o.start;S.first=o.first;S.cu=o.cu;fill()}}
 else if(f.name!==S.file){const u=Math.max(o.cu,...Object.values(o.t),0);if(!pal||u>pal.u)pal={...o,u}}}
-if(pal)S.pal=pal;lset(KEY,S);render();
+if(pal)S.pal=pal;const inv=lget('liegestuetz-einladung');if(inv&&!S.name){S.name=inv==='Kumpel'?'':inv;if(!S.cu&&pal){S.start=pal.start;S.first=pal.first}S.cu=Date.now();lset('liegestuetz-einladung',null)}lset(KEY,S);render();
 if(!S.name){gmsg('Trag noch deinen Namen ein, dann geht der Abgleich los.');return}
 const me=clean(S),sort=o=>JSON.stringify(Object.entries(o.log).sort())+JSON.stringify(Object.entries(o.t).sort())+o.name+o.start+o.first+o.cu;
 if(!sha||sort(JSON.parse(same))!==sort(me))await gh('/contents/stand/'+mine,{method:'PUT',body:JSON.stringify({message:`${S.name}: ${reps(today())} am ${de(today())}`,content:enc(me),sha})});
@@ -222,7 +228,7 @@ $('gitOn').onclick=async()=>{const T=$('gitTok').value.match(/github_pat_\w+/),o
 try{if(!await gh('')){tok=null;o.textContent='Kein Zugriff auf Liegestuetz-Stand. Gibt es das Repo, und ist es beim Schlüssel ausgewählt?';return}}catch(e){tok=null;o.textContent=e.status===401?'GitHub kennt diesen Schlüssel nicht.':'Keine Verbindung zu GitHub.';return}
 lset(GIT,tok);$('gitTok').value='';o.textContent='';gitView();render();sync(0)};
 $('gitOff').onclick=()=>{tok=null;lset(GIT,null);gitView();render()};
-$('gitInv').onclick=async()=>{try{await navigator.clipboard.writeText(`Liegestütz-Challenge\n1. Link öffnen: ${location.href.split(/[?#]/)[0]}\n2. Diesen Code einfügen (nicht weitergeben):\n${tok}`);gmsg('Einladung kopiert. Schick sie nur deinem Kumpel.')}catch{gmsg('Kopieren ging nicht.')}};
+$('gitInv').onclick=async()=>{try{await navigator.clipboard.writeText(`Liegestütz-Challenge\n1. Link öffnen: ${location.href.split(/[?#]/)[0]}\n2. Die letzte Zeile komplett einfügen (nicht weitergeben):\n${tok} Name: ${S.palName||S.pal?.name||'Kumpel'}`);gmsg('Einladung kopiert. Schick sie nur ihm.')}catch{gmsg('Kopieren ging nicht.')}};
 setInterval(()=>{if(!document.hidden&&!run)sync(0)},45000);addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!run)sync()});
 
 // Ton
