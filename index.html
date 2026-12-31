@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Liegestütz-Challenge</title>
-<meta name="claude:search" content="Liegestütz-Challenge: Push-up counter that uses the phone's front or back camera to detect and count push-ups. The goal rises by one each day; progress, streak and calendar are saved, and the result can be sent to a friend and compared in a duel. Brick-red running-track look with large white numerals.">
+<meta name="claude:search" content="Liegestütz-Challenge: Push-up counter that uses the phone's front or back camera to detect and count push-ups. The goal rises by one each day; doing more is counted too. The start screen shows only both friends' numbers for today and in total, plus one button; everything else sits behind a settings button. Brick-red running-track look with large white numerals.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#b93622">
@@ -37,37 +37,41 @@ if(self===top&&!/claude/.test(location.host)&&!ok)document.documentElement.class
 {const g=document.getElementById('gate'),m=document.getElementById('gateMsg'),H='84673e0e1b897244baca012ae385178a892bc4d616df6f75f2fdb3a145e1a9fc';
 g.onsubmit=async e=>{e.preventDefault();const T=document.getElementById('code').value.match(/github_pat_\w+/);
 if(T){m.textContent='Wird geprüft';try{const q=await fetch('https://api.github.com/repos/BuRnEd4AiM/Liegestuetz-Stand',{headers:{Authorization:'Bearer '+T[0]},cache:'no-store'});if(!q.ok){m.textContent='Die Einladung gilt nicht oder nicht mehr.';return}}catch{m.textContent='Keine Verbindung zu GitHub. Bist du online?';return}
-try{localStorage.setItem('liegestuetz-git',JSON.stringify(T[0]));localStorage.setItem('liegestuetz-frei',H)}catch{}location.reload();return}
+try{localStorage.setItem('liegestuetz-git',JSON.stringify(T[0]));localStorage.setItem('liegestuetz-gast','1');localStorage.setItem('liegestuetz-frei',H)}catch{}location.reload();return}
 const c=document.getElementById('code').value.toLowerCase().replace(/[^a-z0-9]/g,'');
 const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('liegestuetz:'+c)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 if(h!==H){m.textContent='Der Code stimmt nicht.';return}
 try{localStorage.setItem('liegestuetz-frei',H)}catch{}document.documentElement.className='';scrollTo(0,0)}}
 </script>
 <style>
-#home{position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),#fff6ee1c calc(25% - 3px) 25%)}
-#home h1{font-size:32px}
-#day{font-size:18px;font-weight:600}
-.goal{display:flex;align-items:flex-end;gap:14px;margin:10px 0 0}
-#goal{font-size:clamp(150px,46vw,250px);line-height:.8}
-#goalText{font-size:18px;font-weight:600;padding-bottom:4px}
-svg.man{display:block;width:100%;max-height:230px}
+#home{min-height:100%;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 calc(50% - 2px),#fff6ee1c calc(50% - 2px) 50%)}
+#home .in{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;gap:14px;padding-top:18px}
+.head{display:flex;justify-content:space-between;align-items:center;min-height:48px}.head h1{font-size:40px}
+#gear{width:48px;padding:0;border:0}#gear svg{width:30px;height:30px}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px}
+#board h2{font-size:28px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board .now{font-size:clamp(110px,36vw,200px);line-height:.95}#board .ok .now{color:var(--hit)}
+#board .all{font-size:44px;margin-top:10px}
+svg.man{display:block;width:100%;flex:1 1 120px;min-height:110px;max-height:230px}
 .man .b{stroke:var(--dark);stroke-width:21;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .man .far{stroke:#5c2015}
-#homeBtns .main{flex-basis:100%;font-size:21px;min-height:62px}
+#go{width:100%;font-size:24px;min-height:72px}#tapGo{width:100%}#note{margin:0;text-align:center}
 </style>
 <section id="home"><div class="in">
-<h1>Liegestütz-Challenge</h1><div id="day"></div>
-<div class="goal"><div id="goal" class="num">1</div><div id="goalText"></div></div>
-<svg class="man" id="man" viewBox="0 0 400 180" role="img" aria-label="Figur in Liegestützposition vor einem aufgestellten Handy"></svg>
-<div class="row" id="homeBtns" style="margin-top:14px">
+<div class="head"><h1 id="day"></h1><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+<div id="board"></div>
+<svg class="man" id="man" viewBox="0 0 400 180" role="img" aria-label="Figur macht Liegestütze"></svg>
+<p id="note" role="status" hidden></p>
+<form id="hello" hidden><label>Wie heißt du?<input id="helloName" maxlength="24" autocomplete="given-name" required></label><button class="main" style="width:100%">Los geht’s</button></form>
 <button class="main" id="go">Liegestütze machen</button>
-<button id="tapGo">Ohne Kamera: Nase tippt</button>
-<button id="toShare">Ergebnis schicken</button></div>
+<button id="tapGo" hidden>Ohne Kamera: mit der Nase tippen</button>
 </div></section>
+<style>#cfg{position:fixed;inset:0;z-index:5;overflow-y:auto;background:var(--dark)}#cfgHead{position:sticky;top:0;z-index:2;background:var(--dark)}#cfgHead .in{padding-block:10px;display:flex;justify-content:space-between;align-items:center}</style>
+<div id="cfg" hidden><div id="cfgHead"><div class="in"><h2 style="margin:0">Einstellungen</h2><button id="cfgX">Zurück</button></div></div>
 
 <style>#setup{background:var(--deep)}</style>
 <section id="setup"><div class="in"><h2>Deine Challenge</h2>
-<label>Dein Name<input id="name" maxlength="24" autocomplete="given-name" placeholder="So sieht dich dein Kumpel"></label>
+<label>Dein Name<input id="name" maxlength="24" autocomplete="given-name"></label>
 <div class="row"><label>Tag 1 ist am<input id="start" type="date"></label><label>Liegestütze an Tag 1<input id="first" type="number" inputmode="numeric" min="1" max="500"></label></div>
 <div class="row"><label>So tief musst du runter<select id="sens"><option value=".07">Locker</option><option value=".1">Normal</option><option value=".15">Streng</option></select></label>
 <label>Ansage<select id="voice"><option value="voice">Stimme zählt laut</option><option value="beep">Nur Ton</option><option value="off">Stumm</option></select></label></div>
@@ -77,15 +81,12 @@ svg.man{display:block;width:100%;max-height:230px}
 <style>
 #share{background:var(--dark)}#git,#gitSet{margin-bottom:20px}
 #msg{white-space:pre-wrap;background:#fff6ee;color:var(--dark);border-radius:4px 14px 14px;padding:14px;margin-bottom:14px;overflow-wrap:anywhere}
-.duel{display:grid;gap:14px;margin:20px 0}.duel b{display:block;margin-bottom:4px}
-.bar{display:flex;align-items:center;gap:10px;margin:4px 0}.bar span:first-child{width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar i{flex:1;height:24px;background:#ffffff14}.bar i em{display:block;height:100%;background:var(--red)}.bar.me i em{background:var(--hit)}.bar .num{font-size:28px;width:52px;text-align:right}
 </style>
-<section id="share"><div class="in"><h2>Du gegen deinen Kumpel</h2>
+<section id="share"><div class="in"><h2>Mit Kumpel teilen</h2>
 <div id="msg"></div>
 <div class="row"><a class="btn main" id="wa" target="_blank" rel="noopener">Per WhatsApp schicken</a><button id="copy">Text kopieren</button><button id="native" hidden>Anders teilen</button></div>
 <p id="copyMsg" role="status" style="margin-top:8px"></p>
-<div id="duel" class="duel"></div>
 <div id="git" hidden><p id="gitMsg" role="status"></p><div class="row"><button id="gitNow">Jetzt abgleichen</button><button id="gitInv">Einladung für Kumpel kopieren</button><button id="gitOff">Abgleich trennen</button></div></div>
 <div id="gitSet" hidden><label>Automatisch abgleichen: GitHub-Schlüssel einfügen<input id="gitTok" type="password" autocomplete="off" placeholder="github_pat_…"></label><button id="gitOn">Abgleich einschalten</button><p id="gitSetMsg" role="status" style="margin-top:8px"></p></div>
 <div id="hand"><label>Seine Nachricht hier einfügen<textarea id="paste" rows="3" placeholder="Nachricht aus WhatsApp kopieren und einfügen"></textarea></label>
@@ -110,6 +111,7 @@ svg.man{display:block;width:100%;max-height:230px}
 <section id="help"><div class="in"><h2>So klappt die Erkennung</h2>
 <ul><li>Handy hochkant auf den Boden stellen, etwa eine Armlänge vor deine Hände, leicht nach hinten gelehnt.</li>
 <li>Kopf und Schultern müssen oben und unten im Bild sein. Für ausreichend Licht sorgen.</li>
+<li>Gezählt wird erst, wenn das Handy ruhig steht. Erlaube dafür den Zugriff auf „Bewegung und Ausrichtung“.</li>
 <li>Oben in der Liegestützposition kurz stillhalten. Nach dem Signalton geht es los.</li>
 <li>Reicht das Bild nicht, tippe auf „Weitwinkel an“. Der Knopf erscheint nur, wenn dein Handy das im Browser anbietet.</li>
 <li>Mehrere Sätze am Tag werden zusammengezählt.</li></ul>
@@ -125,6 +127,7 @@ svg.man{display:block;width:100%;max-height:230px}
 #depth{height:14px;background:#ffffff26;margin-bottom:12px;position:relative}#depth i{display:block;height:100%;width:0;background:var(--hit)}#depth::after{content:"";position:absolute;left:62.5%;top:-4px;bottom:-4px;width:3px;background:var(--line)}
 #run .row>*{flex:1 1 90px;background:var(--dark)}#run #stop{flex:2 1 180px;background:var(--line);color:var(--deep)}
 </style>
+</div>
 <div id="run" hidden><canvas id="view"></canvas><video id="vid" playsinline muted style="position:absolute;width:2px;height:2px;opacity:.01"></video>
 <div class="top"><div id="status" role="status"></div></div>
 <div id="cnt" class="num"><span id="cntN">0</span><small id="cntG"></small></div>
@@ -144,7 +147,7 @@ const GIT='liegestuetz-git';let sel=today(),doc=null,run=null,tok=lget(GIT);
 const dayNo=(d,s=S)=>num(d)-num(s.start)+1,goalOf=(d,s=S)=>s.first+Math.max(0,dayNo(d,s)-1),reps=(d,s=S)=>s.log[d]||0,done=(d,s=S)=>dayNo(d,s)>0&&reps(d,s)>=goalOf(d,s);
 const setLog=(d,n)=>{S.log[d]=n;(S.t=S.t||{})[d]=Date.now()};
 function streak(s=S){let n=num(today()),c=0;if(!done(today(),s))n--;while(done(fromNum(n),s)){c++;n--}return c}
-const total=(s=S)=>Object.entries(s.log).reduce((a,[d,n])=>dayNo(d,s)>0?a+n:a,0);
+const total=(s=S)=>Object.entries(s.log).reduce((a,[,n])=>a+n,0);
 let writing=Promise.resolve();
 function save(){S.u=Date.now();lset(KEY,S);if(doc){const c=JSON.parse(JSON.stringify(S));writing=writing.then(()=>doc.set(c)).catch(()=>{})}render();sync()}
 
@@ -160,16 +163,16 @@ return`Liegestütz-Challenge\n${S.name||'Ich'} · Tag ${n} (${de(t)})\n${reps(t)
 const hosted=self===top&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.host);
 const msg=()=>text()+(hosted?'\n'+location.href.split(/[?#]/)[0]:'');
 
-function bars(label,a,b){const m=Math.max(a,b,1),w=document.createElement('div'),h=document.createElement('b');h.textContent=label;w.append(h);
-[[S.name||'Du',a,'bar me'],[S.pal.name,b,'bar']].forEach(([n,v,c])=>{const r=document.createElement('div');r.className=c;r.innerHTML='<span></span><i><em></em></i><span class="num"></span>';r.children[0].textContent=n;r.querySelector('em').style.width=v/m*100+'%';r.children[2].textContent=v;w.append(r)});return w}
-function render(){const t=today(),n=dayNo(t),left=goalOf(t)-reps(t);
-$('day').textContent=n<1?`Los geht es am ${de(S.start)}`:`Tag ${n}, ${de(t)}`;$('goal').textContent=goalOf(t);
-$('goalText').textContent=n<1?`${S.first===1?'Liegestütz':'Liegestütze'} an Tag 1`:left<=0?`geschafft: ${reps(t)} gemacht. Morgen ${goalOf(t)+1}.`:reps(t)?`heute, noch ${left}`:goalOf(t)===1?'Liegestütz heute':'Liegestütze heute';
+function person(name,now,goal,all){const w=document.createElement('div');if(now>=goal&&now>0)w.className='ok';
+w.innerHTML='<h2></h2><div class="num now"></div><div></div><div class="num all"></div><div>insgesamt</div>';const c=w.children;c[0].textContent=name;c[1].textContent=now;c[2].textContent=goal?`heute, Ziel ${goal}`:'heute';c[3].textContent=all;return w}
+function render(){const t=today(),n=dayNo(t),p=S.pal,g=s=>dayNo(t,s)>0?goalOf(t,s):0;
+$('day').textContent=n<1?`Start am ${de(S.start)}`:`Tag ${n}`;
+const B=[person(S.name||'Du',reps(t),g(S),total())];
+if(p)B.push(p.log?person(p.name,reps(t,p),g(p),total(p)):person(p.name,p.date===t?p.reps:0,p.date===t?p.goal:0,p.total));
+$('board').replaceChildren(...B);
+$('hello').hidden=!!S.name||!hosted;$('go').hidden=!S.name&&hosted;$('gear').hidden=!!lget('liegestuetz-gast');
 $('msg').textContent=msg();$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());
 $('streak').textContent=streak();$('total').textContent=total();
-const D=$('duel');D.replaceChildren();
-if(S.pal){const p=S.pal.log?{name:S.pal.name,total:total(S.pal),streak:streak(S.pal),reps:reps(t,S.pal),date:t}:S.pal;D.append(bars('Gesamt',total(),p.total),bars('Tage in Folge',streak(),p.streak),bars(p.date===t?'Heute':`Du heute, ${p.name} am ${de(p.date)}`,reps(t),p.reps))}
-else D.textContent=tok?'Sobald dein Kumpel seinen Namen eingetragen hat, erscheint hier euer Vergleich.':'Sobald du eine Nachricht von ihm einfügst, siehst du hier euren Vergleich.';
 const end=Math.max(num(S.start)+27,num(t)+6),from=Math.max(num(S.start),end-41);let h='';
 for(let i=from;i<=end;i++){const d=fromNum(i),fut=i>num(t);h+=`<button data-d="${d}" ${fut?'disabled style="opacity:.6"':''} class="${done(d)?'ok':reps(d)?'part':''} ${d===sel?'sel':''}" aria-label="${de(d)}: ${reps(d)} von ${goalOf(d)}"><b>${fut?goalOf(d):reps(d)+'/'+goalOf(d)}</b>${d.slice(8)}.${d.slice(5,7)}.</button>`}
 $('cal').innerHTML=h;$('edit').hidden=dayNo(sel)<1||sel>t;$('editLab').textContent=`Liegestütze am ${de(sel)}`;if(document.activeElement!==$('editN'))$('editN').value=reps(sel)}
@@ -178,7 +181,10 @@ $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=b.dataset.d;
 $('editSave').onclick=()=>{setLog(sel,Math.min(999,Math.max(0,Math.round(+$('editN').value||0))));save()};
 $('saveSet').onclick=()=>{const f=Math.round(+$('first').value);if(!$('start').value||!(f>=1&&f<=500)){$('setMsg').textContent='Bitte Datum und eine Zahl von 1 bis 500 eintragen.';return}
 S.name=$('name').value.trim().replace(/ · /g,' ');S.start=$('start').value;S.first=f;S.cu=Date.now();S.sens=$('sens').value;S.voice=$('voice').value;sel=today();save();$('setMsg').textContent='Gespeichert.'};
-$('toShare').onclick=()=>$('share').scrollIntoView({behavior:'smooth'});
+$('gear').onclick=()=>{fill();$('cfg').hidden=false;$('cfg').scrollTop=0;document.body.style.overflow='hidden'};
+$('cfgX').onclick=()=>{$('cfg').hidden=true;document.body.style.overflow=''};
+$('hello').onsubmit=e=>{e.preventDefault();const n=$('helloName').value.trim().replace(/ · /g,' ');if(!n)return;S.name=n;
+if(!S.cu&&S.pal?.log){S.start=S.pal.start;S.first=S.pal.first}S.cu=Date.now();save()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());$('copyMsg').textContent='Kopiert.'}catch{$('copyMsg').textContent='Kopieren ging nicht. Text oben markieren und kopieren.'}};
 if(hosted&&navigator.share){$('native').hidden=false;$('native').onclick=()=>navigator.share({text:msg()}).catch(()=>{})}
 $('take').onclick=()=>{const v=$('paste').value,a=v.match(/(?:^|\n)(?:\[[^\]]*\][^:\n]*: )?([^\n]+?) · Tag (\d+) \((\d\d)\.(\d\d)\.(\d{4})\)/),b=v.match(/(\d+) von (\d+) Liege/),c=v.match(/Serie: (\d+) · Gesamt: (\d+)/);
@@ -192,21 +198,21 @@ const enc=o=>{let b='';for(const c of new TextEncoder().encode(JSON.stringify(o,
 async function gh(path,opt={}){const q=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});if(q.status===404&&!opt.method)return null;if(!q.ok)throw Object.assign(Error('GitHub '+q.status),{status:q.status});return q.json()}
 const clean=o=>{const log={},t={};for(const[d,n]of Object.entries(o?.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(d)&&n>=0){log[d]=Math.min(999,Math.round(+n));t[d]=+o.t?.[d]||0}
 return{name:String(o?.name||'Kumpel').slice(0,24),start:/^\d{4}-\d\d-\d\d$/.test(o?.start)?o.start:today(),first:Math.min(500,Math.max(1,Math.round(+o?.first||1))),cu:+o?.cu||0,log,t}};
-const gmsg=s=>$('gitMsg').textContent=s;
+const gmsg=(s,bad)=>{$('gitMsg').textContent=s;$('note').hidden=!bad;$('note').textContent=bad?s:''};
 function gitView(){$('git').hidden=!hosted||!tok;$('gitSet').hidden=!hosted||!!tok;$('hand').hidden=!!tok}
 let busy=null,again=false,timer;
 function sync(ms=400){if(!hosted||!tok)return;clearTimeout(timer);timer=setTimeout(doSync,ms)}
-async function doSync(){if(busy){again=true;return}busy=true;gmsg('Wird abgeglichen');
+async function doSync(){if(busy){again=true;return}busy=true;$('gitMsg').textContent='Wird abgeglichen';
 try{for(let i=0;;i++)try{await step();break}catch(e){if(i<2&&(e.status===409||e.status===422))continue;throw e}
 if(S.name)gmsg(`Auf GitHub gespeichert um ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`)}
-catch(e){gmsg(e.status===401?'Der GitHub-Schlüssel ist abgelaufen oder ungültig. Bitte trennen und neu einrichten.':e.status===403||e.status===404?'GitHub lässt das Speichern nicht zu. Der Schlüssel braucht „Contents: Read and write“ für Liegestuetz-Stand.':'Gerade keine Verbindung zu GitHub. Auf dem Handy ist alles gespeichert, der Abgleich folgt später.')}
+catch(e){gmsg(e.status===401?'Der GitHub-Schlüssel ist abgelaufen oder ungültig. Bitte trennen und neu einrichten.':e.status===403||e.status===404?'GitHub lässt das Speichern nicht zu. Der Schlüssel braucht „Contents: Read and write“ für Liegestuetz-Stand.':'Gerade keine Verbindung zu GitHub. Auf dem Handy ist alles gespeichert, der Abgleich folgt später.',true)}
 busy=null;if(again){again=false;sync()}}
 async function step(){const list=(await gh('/contents/stand'))||[],mine=slug(S.name)+'.json';let sha,pal=null;
 for(const f of list.filter(f=>/^[a-z0-9-]+\.json$/.test(f.name))){const x=await gh('/contents/stand/'+f.name);if(!x)continue;let o;try{o=clean(dec(x.content))}catch{continue}
 if(S.name&&f.name===mine){sha=x.sha;S.t=S.t||{};var same=JSON.stringify(o);for(const d in o.log)if(!(d in S.log)||o.t[d]>(S.t[d]||0)){S.log[d]=o.log[d];S.t[d]=o.t[d]}if(o.cu>(S.cu||0)){S.start=o.start;S.first=o.first;S.cu=o.cu;fill()}}
 else if(f.name!==S.file){const u=Math.max(o.cu,...Object.values(o.t),0);if(!pal||u>pal.u)pal={...o,u}}}
 if(pal)S.pal=pal;lset(KEY,S);render();
-if(!S.name){gmsg('Trag oben noch deinen Namen ein und speichere, dann geht der Abgleich los.');return}
+if(!S.name){gmsg('Trag noch deinen Namen ein, dann geht der Abgleich los.');return}
 const me=clean(S),sort=o=>JSON.stringify(Object.entries(o.log).sort())+JSON.stringify(Object.entries(o.t).sort())+o.name+o.start+o.first+o.cu;
 if(!sha||sort(JSON.parse(same))!==sort(me))await gh('/contents/stand/'+mine,{method:'PUT',body:JSON.stringify({message:`${S.name}: ${reps(today())} am ${de(today())}`,content:enc(me),sha})});
 if(S.file&&S.file!==mine){const f=list.find(f=>f.name===S.file);if(f)await gh('/contents/stand/'+S.file,{method:'DELETE',body:JSON.stringify({message:'Umbenannt',sha:f.sha})})}
@@ -217,7 +223,7 @@ try{if(!await gh('')){tok=null;o.textContent='Kein Zugriff auf Liegestuetz-Stand
 lset(GIT,tok);$('gitTok').value='';o.textContent='';gitView();render();sync(0)};
 $('gitOff').onclick=()=>{tok=null;lset(GIT,null);gitView();render()};
 $('gitInv').onclick=async()=>{try{await navigator.clipboard.writeText(`Liegestütz-Challenge\n1. Link öffnen: ${location.href.split(/[?#]/)[0]}\n2. Diesen Code einfügen (nicht weitergeben):\n${tok}`);gmsg('Einladung kopiert. Schick sie nur deinem Kumpel.')}catch{gmsg('Kopieren ging nicht.')}};
-addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!run)sync()});
+setInterval(()=>{if(!document.hidden&&!run)sync(0)},45000);addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!run)sync()});
 
 // Ton
 let ac;const beep=(f=880,d=.12)=>{if(S.voice==='off'||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)};
@@ -245,13 +251,13 @@ for(const[a,b]of[[5,6],[5,7],[7,9],[6,8],[8,10]])if(p[a][2]>.3&&p[b][2]>.3){x.be
 for(let i=0;i<11;i++)if(p[i][2]>.3){x.beginPath();x.arc(...P(i),(i<5?4:8)*r,0,7);x.fill()}}
 
 const st=s=>{if($('status').textContent!==s)$('status').textContent=s};
-function count(n,loud=true){if(!run)return;run.n=Math.max(0,n);$('cntN').textContent=run.n;lset(RUN,{d:run.date,n:run.n});const left=run.goal-run.n;$('cntG').textContent=left>0?`noch ${left}`:'Tagesziel geschafft';
+function count(n,loud=true){if(!run)return;run.n=Math.max(0,n);$('cntN').textContent=run.n;lset(RUN,{d:run.date,n:run.n});const left=run.goal-run.n;$('cntG').textContent=left>0?`noch ${left}`:left<0?`${-left} über dem Ziel`:'Tagesziel geschafft';
 if(!loud)return;$('cnt').classList.add('hit');setTimeout(()=>$('cnt').classList.remove('hit'),260);beep(left===0?1320:880,left===0?.5:.12);say(left===0?`${run.n}. Tagesziel geschafft!`:String(run.n))}
 function open(tap){ac=ac||new(self.AudioContext||self.webkitAudioContext)();ac.resume?.();say(' ');const d=today();
-run={tap,n:0,date:d,goal:Math.max(1,goalOf(d)-reps(d)),facing:S.cam,last:0};if(done(d))run.goal=1;$('run').hidden=false;$('flip').hidden=$('depth').hidden=tap;$('wide').hidden=true;document.body.style.overflow='hidden';count(0,false);if(done(d))$('cntG').textContent='Bonus';
+run={tap,n:0,date:d,goal:goalOf(d)-reps(d),facing:S.cam,last:0};$('run').hidden=false;$('flip').hidden=$('depth').hidden=tap;$('wide').hidden=true;document.body.style.overflow='hidden';count(0,false);
 navigator.wakeLock?.request('screen').then(l=>{if(run)run.lock=l;else l.release()}).catch(()=>{})}
-function close(keep){const r=run;if(!r)return;run=null;r.stream?.getTracks().forEach(t=>t.stop());$('vid').srcObject=null;r.lock?.release?.().catch(()=>{});$('run').hidden=true;document.body.style.overflow='';lset(RUN,null);
-if(r.n&&keep!==false){setLog(r.date,(S.log[r.date]||0)+r.n);save();if(done(r.date))$('share').scrollIntoView()}}
+function close(keep){const r=run;if(!r)return;still.stop();run=null;r.stream?.getTracks().forEach(t=>t.stop());$('vid').srcObject=null;r.lock?.release?.().catch(()=>{});$('run').hidden=true;document.body.style.overflow='';lset(RUN,null);
+if(r.n&&keep!==false){setLog(r.date,(S.log[r.date]||0)+r.n);save()}}
 $('stop').onclick=()=>close();$('drop').onclick=()=>close(false);$('minus').onclick=()=>count(run.n-1,false);$('plus').onclick=()=>count(run.n+1,false);
 $('tapGo').onclick=()=>{open(true);const c=$('view');c.getContext('2d').clearRect(0,0,c.width,c.height);st('Handy flach unter dein Gesicht legen. Jedes Mal unten mit der Nase tippen.')};
 $('run').addEventListener('pointerdown',e=>{if(!run?.tap||e.target.closest('.bot'))return;const t=performance.now();if(t-run.last<600)return;run.last=t;count(run.n+1)});
@@ -262,22 +268,32 @@ r.canWide=false;try{const side=r.facing==='user'?/front|vorder|user/i:/back|rüc
 if(w){r.canWide=true;if(on&&s.getVideoTracks()[0].getSettings().deviceId!==w.deviceId){s.getTracks().forEach(t=>t.stop());try{s=await get({deviceId:{exact:w.deviceId}})}catch{r.canWide=false;s=await get({facingMode:r.facing})}}}
 else{const t=s.getVideoTracks()[0],z=t.getCapabilities?.().zoom,def=Math.max(1,t.getSettings().zoom||1);if(z&&z.min<def){r.canWide=true;await t.applyConstraints({advanced:[{zoom:on?z.min:def}]})}}}catch{}
 if(run!==r){s.getTracks().forEach(t=>t.stop());return}r.stream=s;$('wide').hidden=!r.canWide;$('wide').textContent=S.wide!==false?'Weitwinkel aus':'Weitwinkel an';$('vid').srcObject=s;await $('vid').play()}
+// Steht das Handy? Drehsensor (Grad/s, geglättet). Ohne Sensor: 8 Sekunden Zeit zum Hinstellen.
+const still={v:99,last:0,since:0,ok:false,t0:0,
+on(e){const a=e.rotationRate;if(!a||a.alpha==null)return;const t=performance.now(),m=Math.hypot(a.alpha,a.beta,a.gamma),k=1-Math.exp(-Math.min(200,t-still.last)/300);still.v=still.last?still.v+k*(m-still.v):m;still.last=t},
+start(){still.v=99;still.last=still.since=0;still.ok=false;still.t0=performance.now();addEventListener('devicemotion',still.on)},
+stop(){removeEventListener('devicemotion',still.on)},
+check(t){if(!still.last){if(t-still.t0>1500&&!still.fb)still.fb=t+8000;still.ok=!!still.fb&&t>still.fb;return still.ok}
+if(still.ok){if(still.v>4){still.ok=false;still.since=0}}else if(still.v<.9){still.since=still.since||t;still.ok=t-still.since>1200}else still.since=0;return still.ok}};
 const noCam=e=>{const n=e?.name;return!navigator.mediaDevices||n==='NotAllowedError'||n==='SecurityError'?'Kein Kamerazugriff. In der Claude-App geht die Kamera nicht: Öffne den Link in Safari oder Chrome und erlaube die Kamera. Falls die Seite nach dem Erlauben neu lädt, tippe einfach noch mal auf Start.':n==='NotFoundError'?'Keine Kamera gefunden.':n==='NotReadableError'?'Die Kamera wird gerade von einer anderen App benutzt.':'Erkennung konnte nicht starten: '+(e?.message||e)};
-$('go').onclick=async()=>{open(false);const r=run;st('Kamera startet');
-try{if(!navigator.mediaDevices)throw{name:'NotAllowedError'};await camera(r);const v=$('vid');let ready=false,m;const pre=()=>{if(run===r&&!ready){if(v.videoWidth)draw(v);requestAnimationFrame(pre)}};pre();
-m=await loadModel(st);ready=true;const c=r.c=new RepCounter(+S.sens);loop(r,m,v,c)}catch(e){if(run===r){r.stream?.getTracks().forEach(t=>t.stop());st(noCam(e))}}};
+$('go').onclick=async()=>{$('tapGo').hidden=true;open(false);const r=run;st('Kamera startet');let ask;try{ask=self.DeviceMotionEvent?.requestPermission?.()}catch{}
+try{await Promise.resolve(ask).catch(()=>{});if(run!==r)return;if(!navigator.mediaDevices)throw{name:'NotAllowedError'};await camera(r);const v=$('vid');let ready=false,m;const pre=()=>{if(run===r&&!ready){if(v.videoWidth)draw(v);requestAnimationFrame(pre)}};pre();
+m=await loadModel(st);ready=true;still.fb=0;still.start();const c=r.c=new RepCounter(+S.sens);loop(r,m,v,c)}catch(e){if(run===r){r.stream?.getTracks().forEach(t=>t.stop());st(noCam(e));$('tapGo').hidden=false}}};
 const reCam=async()=>{const r=run;if(!r||r.sw)return;r.sw=true;try{await camera(r);r.c?.reset();lset(KEY,S)}catch(e){st(noCam(e))}r.sw=false};
 $('flip').onclick=()=>{if(!run||run.sw)return;run.facing=S.cam=run.facing==='user'?'environment':'user';reCam()};
 $('wide').onclick=()=>{if(!run||run.sw)return;S.wide=S.wide===false;reCam()};
-async function loop(r,m,v,c){let hint=0;while(run===r){try{if(v.readyState>=2&&v.videoWidth&&!document.hidden){const p=await pose(m,v);if(run!==r)return;const t=performance.now(),e=c.update(p,t);draw(v,p);
+async function loop(r,m,v,c){let hint=0,was=null;while(run===r){try{const ok=still.check(performance.now());
+if(ok!==was){if(ok){beep(660,.15);say('Geh in Position')}else{c.reset();say('Stell das Handy hin')}was=ok}
+if(!ok){if(v.videoWidth)draw(v);const f=still.fb&&!still.last?Math.ceil((still.fb-performance.now())/1000):0;st(f>0?`Handy hinstellen, noch ${f} Sekunden`:'Handy hinstellen und loslassen');$('depthI').style.width='0';await new Promise(q=>requestAnimationFrame(q));continue}
+if(v.readyState>=2&&v.videoWidth&&!document.hidden){const p=await pose(m,v);if(run!==r)return;const t=performance.now(),e=c.update(p,t);draw(v,p);
 if(e==='ready'){st('Los!');beep(1200,.3);say('Los');hint=t+1200}if(e==='rep'){count(run.n+1);hint=0}if(e==='shallow'){st('Tiefer runter!');beep(300,.2);hint=t+1500}if(e==='lost'){beep(400,.25);hint=0}
-if(t>hint)st(c.state==='search'?(t-c.seen<400?'Oben stillhalten':'Kopf und Schultern ins Bild bringen'):c.state==='down'?'Und hoch':'Runter');
+if(t>hint)st(c.state==='search'?(t-c.seen<400?'In Position gehen und oben stillhalten':'Kopf und Schultern ins Bild bringen'):c.state==='down'?'Und hoch':'Runter');
 $('depthI').style.width=c.state==='search'?'0':Math.max(0,Math.min(100,c.d/c.need()*62.5))+'%'}}catch(e){st('Erkennung unterbrochen: '+e.message)}
 await new Promise(q=>requestAnimationFrame(q))}}
 
 const old=lget(RUN);if(old?.n){setLog(old.d,(S.log[old.d]||0)+old.n);lset(RUN,null);S.u=Date.now();lset(KEY,S)}
 {const warm=()=>{if(document.documentElement.classList.contains('locked'))setTimeout(warm,1500);else files().catch(()=>{})};setTimeout(warm,1200)}
-fill();render();gitView();sync();
+fill();gitView();render();sync();
 let shown=today();setInterval(()=>{if(today()!==shown&&!run){if(sel===shown)sel=today();shown=today();render()}},20000);
 (async()=>{try{if(!self.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(!db||!id)return;const d=db.doc(`data/users/${id}/state`);
 const s=await d.get();if(s.metadata?.fromCache)return;doc=d;const o=s.exists?s.data():null;if(o&&o.u>S.u){S=Object.assign(S,JSON.parse(JSON.stringify(o)));lset(KEY,S);fill();render()}else if(S.u)save()}catch{}})();

@@ -2,7 +2,7 @@
 // Idee: In der oberen Position merken, wo Kopf und Schultern sind. Runter = beide sinken im Bild und werden größer.
 class RepCounter {
   constructor(min = 0.1) { this.min = min; this.reps = 0; this.reset(); }
-  reset() { this.state = 'search'; this.hist = []; this.base = null; this.d = 0; this.peak = 0; this.peaks = this.peaks || []; this.seen = 0; this.highSince = 0; }
+  reset() { this.state = 'search'; this.hist = []; this.base = null; this.d = 0; this.peak = 0; this.peaks = this.peaks || []; this.seen = 0; this.highSince = 0; this.rest = []; }
   features(p) {
     const ok = i => p[i][2] > 0.3, f = {};
     const head = ok(0) ? [0] : [1, 2].filter(ok).length ? [1, 2].filter(ok) : [3, 4].filter(ok);
@@ -25,6 +25,19 @@ class RepCounter {
     const s = [...this.peaks].sort((a, b) => a - b);
     const far = this.base && this.base.sw ? Math.min(1, Math.max(0.5, this.base.sw / 0.25)) : 1; // Weitwinkel: kleiner im Bild
     return Math.max(this.min * far, s.length ? 0.55 * s[s.length >> 1] : 0);
+  }
+  // Hält jemand still, ist das die neue Ausgangsposition: nach oben schnell, nach unten erst nach 2,5 s.
+  // So zählt weder Hinknien noch In-Position-Gehen als Liegestütze.
+  settle(f, t) {
+    this.rest.push({ t, y: f.head ?? f.sho, f });
+    this.rest = this.rest.filter(h => t - h.t < 2600);
+    const calm = ms => {
+      const l = this.rest.filter(h => t - h.t <= ms), y = l.map(h => h.y);
+      return l.length >= 4 && t - l[0].t > ms * 0.85 && Math.max(...y) - Math.min(...y) < 0.03;
+    };
+    if (!(this.d < -0.6 * this.need() ? calm(700) : this.d > 0.4 * this.need() && calm(2500))) return false;
+    this.base = { ...f }; this.d = 0; this.peak = 0; this.state = 'up'; this.highSince = 0; this.rest = [];
+    return true;
   }
   // Rückgabe: 'ready' | 'rep' | 'shallow' | 'lost' | null
   update(p, t) {
@@ -55,6 +68,7 @@ class RepCounter {
     const a = 1 - Math.exp(-(t - this.lastT) / 70);
     this.lastT = t;
     this.d += a * (raw - this.d);
+    if (this.settle(f, t)) return null;
     const need = this.need();
     if (this.state === 'up') {
       if (this.d > need * 0.6) { this.state = 'down'; this.downAt = t; this.peak = this.d; return null; }

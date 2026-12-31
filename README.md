@@ -11,13 +11,14 @@ Die App ist privat und fragt beim ersten Öffnen nach einem Code. Der Code steht
 - **iPhone:** Link in Safari öffnen, Teilen, „Zum Home-Bildschirm“.
 - **Android:** Link in Chrome öffnen, Menü, „App installieren“ oder „Zum Startbildschirm hinzufügen“.
 
-Danach Name, Startdatum und Startzahl unter „Deine Challenge“ eintragen. Auf dem iPhone erst installieren, dann eintragen.
+Danach nur noch den Namen eintragen. Startdatum, Startzahl, Abgleich und Korrekturen stecken hinter dem Einstellungsknopf oben rechts. Wer per Einladung dazukommt, sieht diesen Knopf nicht. Auf dem iPhone erst installieren, dann eintragen.
 
 ## So klappt die Erkennung
 
 1. Handy hochkant etwa eine Armlänge vor die Hände stellen, leicht nach hinten gelehnt.
 2. Kopf und Schultern müssen oben und unten im Bild sein.
-3. Oben kurz stillhalten, bis „Los!“ kommt.
+3. Gezählt wird erst, wenn das Handy ruhig steht. Dafür den Zugriff auf „Bewegung und Ausrichtung“ erlauben.
+4. Oben kurz stillhalten, bis „Los!“ kommt.
 
 Das Kamerabild wird nur auf dem Handy ausgewertet und weder gespeichert noch verschickt.
 
