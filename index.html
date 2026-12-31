@@ -184,7 +184,12 @@ const say=s=>{if(S.voice!=='voice'||!self.speechSynthesis)return;try{speechSynth
 
 // Modell laden
 let modelP;const script=s=>new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=()=>j(Error('Laden: '+s));document.body.append(e)});
-function loadModel(st){return modelP||(modelP=(async()=>{st('Erkennung lädt, Schritt 1 von 3');await script('tf.min.js');st('Erkennung lädt, Schritt 2 von 3');await script('model.js');st('Erkennung lädt, Schritt 3 von 3');
+// Große Dateien schon im Hintergrund holen, damit der erste Start nicht hängt
+const SIZE=7838162;let got=0,filesP,onGot=()=>{};
+function files(){return filesP||(filesP=(async()=>{got=0;for(const f of['tf.min.js','model.js']){const q=await fetch(f);if(!q.ok)throw Error('Laden: '+f);const d=q.body?.getReader();if(!d){await q.arrayBuffer();continue}for(;;){const{done:e,value:v}=await d.read();if(e)break;got+=v.length;onGot()}}})().catch(e=>{filesP=null;throw e}))}
+const paint=()=>new Promise(r=>setTimeout(r,60));
+function loadModel(st){return modelP||(modelP=(async()=>{onGot=()=>st(`Erkennung lädt: ${Math.min(99,Math.round(got/SIZE*100))} %`);onGot();try{await files()}finally{onGot=()=>{}}
+st('Gleich bereit, Bild kann kurz stehen bleiben');await paint();await script('tf.min.js');await paint();await script('model.js');await paint();
 await tf.ready();const{json,b64}=MOVENET,s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
 const m=await tf.loadGraphModel(tf.io.fromMemory({modelTopology:json.modelTopology,weightSpecs:json.weightsManifest.flatMap(w=>w.weights),weightData:u.buffer}));MOVENET.b64='';
 const z=tf.zeros([1,192,192,3],'int32'),o=m.predict(z);await o.data();z.dispose();o.dispose();return m})().catch(e=>{modelP=null;throw e}))}
@@ -223,6 +228,7 @@ $('depthI').style.width=c.state==='search'?'0':Math.max(0,Math.min(100,c.d/c.nee
 await new Promise(q=>requestAnimationFrame(q))}}
 
 const old=lget(RUN);if(old?.n){S.log[old.d]=(S.log[old.d]||0)+old.n;lset(RUN,null);S.u=Date.now();lset(KEY,S)}
+{const warm=()=>{if(document.documentElement.classList.contains('locked'))setTimeout(warm,1500);else files().catch(()=>{})};setTimeout(warm,1200)}
 fill();render();if(lget(KEY))$('setMsg').textContent='';
 let shown=today();setInterval(()=>{if(today()!==shown&&!run){if(sel===shown)sel=today();shown=today();render()}},20000);
 (async()=>{try{if(!self.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(!db||!id)return;const d=db.doc(`data/users/${id}/state`);
