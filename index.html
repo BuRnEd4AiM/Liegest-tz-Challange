@@ -37,7 +37,7 @@ if(self===top&&!/claude/.test(location.host)&&!ok)document.documentElement.class
 {const g=document.getElementById('gate'),m=document.getElementById('gateMsg'),H='84673e0e1b897244baca012ae385178a892bc4d616df6f75f2fdb3a145e1a9fc';
 g.onsubmit=async e=>{e.preventDefault();const T=document.getElementById('code').value.match(/github_pat_\w+/);
 if(T){m.textContent='Wird geprüft';try{const q=await fetch('https://api.github.com/repos/BuRnEd4AiM/Liegestuetz-Stand',{headers:{Authorization:'Bearer '+T[0]},cache:'no-store'});if(!q.ok){m.textContent='Die Einladung gilt nicht oder nicht mehr.';return}}catch{m.textContent='Keine Verbindung zu GitHub. Bist du online?';return}
-try{localStorage.setItem('liegestuetz-git',JSON.stringify(T[0]));const N=document.getElementById('code').value.match(/Name: (.+)$/);if(N){localStorage.setItem('liegestuetz-gast','"kumpel"');if(!localStorage.getItem('liegestuetz-v1'))localStorage.setItem('liegestuetz-einladung',JSON.stringify(N[1].trim().slice(0,24)))}localStorage.setItem('liegestuetz-frei',H)}catch{}location.reload();return}
+try{localStorage.setItem('liegestuetz-git',JSON.stringify(T[0]));const N=document.getElementById('code').value.match(/Name: (.+)$/);localStorage.setItem('liegestuetz-gast','"kumpel"');if(N){if(!localStorage.getItem('liegestuetz-v1'))localStorage.setItem('liegestuetz-einladung',JSON.stringify(N[1].trim().slice(0,24)))}localStorage.setItem('liegestuetz-frei',H)}catch{}location.reload();return}
 const c=document.getElementById('code').value.toLowerCase().replace(/[^a-z0-9]/g,'');
 const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('liegestuetz:'+c)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 if(h!==H){m.textContent='Der Code stimmt nicht.';return}
@@ -174,7 +174,7 @@ const B=[person(S.name||'Du',reps(t),g(S),total())];
 if(!p&&S.palName)B.push(person(S.palName,0,g(S),0));
 if(p)B.push(p.log?person(p.name,reps(t,p),g(p),total(p)):person(p.name,p.date===t?p.reps:0,p.date===t?p.goal:0,p.total));
 $('board').replaceChildren(...B);
-$('hello').hidden=!!S.name||!hosted;$('go').hidden=!S.name&&hosted;$('gear').hidden=lget('liegestuetz-gast')==='kumpel';$('gitInv').textContent=`Einladung für ${palN()||'Kumpel'} kopieren`;
+$('hello').hidden=!!S.name||!hosted;$('go').hidden=!S.name&&hosted;$('gear').hidden=lget('liegestuetz-gast')==='kumpel'||S.file==='test.json';$('gitInv').textContent=`Einladung für ${palN()||'Kumpel'} kopieren`;
 $('msg').textContent=msg();$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());
 $('streak').textContent=streak();$('total').textContent=total();
 const end=Math.max(num(S.start)+27,num(t)+6),from=Math.max(num(S.start),end-41);let h='';
