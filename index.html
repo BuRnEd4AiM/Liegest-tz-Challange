@@ -3,6 +3,7 @@
 <title>Liegestütz-Challenge</title>
 <meta name="claude:search" content="Liegestütz-Challenge: Push-up counter that uses the phone's front or back camera to detect and count push-ups. The goal rises by one each day; progress, streak and calendar are saved, and the result can be sent to a friend and compared in a duel. Brick-red running-track look with large white numerals.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#b93622">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@700;800&family=Saira:wght@400;600&display=swap">
 <style>
@@ -21,7 +22,24 @@ label{display:block;font-weight:600;margin-bottom:12px}label input,label select{
 .row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 150px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+.locked>body>*:not(#gate){display:none!important}
+</style>
+<script>
+// Code-Sperre nur für die Webseite. Hier steht bewusst nur die Prüfsumme, nie der Code selbst.
+{let ok=false;try{ok=localStorage.getItem('liegestuetz-frei')==='84673e0e1b897244baca012ae385178a892bc4d616df6f75f2fdb3a145e1a9fc'}catch{}
+if(self===top&&!/claude/.test(location.host)&&!ok)document.documentElement.className='locked'}
+</script></head><body>
+<style>#gate{display:none}.locked #gate{display:block;max-width:420px;margin:auto;padding:18vh 20px 40px}#gate h1{font-size:44px;margin-bottom:14px}#gate button{width:100%}</style>
+<form id="gate"><h1>Liegestütz-Challenge</h1><p>Diese App ist privat. Mit eurem Code kommst du rein, einmal pro Handy.</p>
+<label>Code<input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+<button class="main">Öffnen</button><p id="gateMsg" role="alert" style="margin-top:12px"></p></form>
+<script>
+{const g=document.getElementById('gate'),m=document.getElementById('gateMsg'),H='84673e0e1b897244baca012ae385178a892bc4d616df6f75f2fdb3a145e1a9fc';
+g.onsubmit=async e=>{e.preventDefault();const c=document.getElementById('code').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('liegestuetz:'+c)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+if(h!==H){m.textContent='Der Code stimmt nicht.';return}
+try{localStorage.setItem('liegestuetz-frei',H)}catch{}document.documentElement.className='';scrollTo(0,0)}}
+</script>
 <style>
 #home{position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),#fff6ee1c calc(25% - 3px) 25%)}
 #home h1{font-size:32px}

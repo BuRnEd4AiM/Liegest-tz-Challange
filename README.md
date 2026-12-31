@@ -4,6 +4,8 @@ Jeden Tag eine Liegestütze mehr. Die Web-App zählt per Handykamera mit und ver
 
 **App öffnen:** https://burned4aim.github.io/Liegest-tz-Challange/
 
+Die App ist privat und fragt beim ersten Öffnen nach einem Code. Der Code steht nicht in diesem Repo.
+
 ## Auf dem Handy installieren
 
 - **iPhone:** Link in Safari öffnen, Teilen, „Zum Home-Bildschirm“.
