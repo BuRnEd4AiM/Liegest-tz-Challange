@@ -90,7 +90,7 @@ svg.man{display:block;width:100%;flex:1 1 120px;min-height:110px;max-height:230p
 <div id="msg"></div>
 <div class="row"><a class="btn main" id="wa" target="_blank" rel="noopener">Per WhatsApp schicken</a><button id="copy">Text kopieren</button><button id="native" hidden>Anders teilen</button></div>
 <p id="copyMsg" role="status" style="margin-top:8px"></p>
-<div id="git" hidden><p id="gitMsg" role="status"></p><div class="row"><button id="gitNow">Jetzt abgleichen</button><button id="gitInv">Einladung für Kumpel kopieren</button><button id="gitOff">Abgleich trennen</button></div></div>
+<div id="git" hidden><p id="gitMsg" role="status"></p><div class="row"><button id="gitNow">Jetzt abgleichen</button><button id="gitInv">Einladung für Kumpel kopieren</button><button id="testInv">Testeinladung kopieren</button><button id="testEnd">Testperson löschen</button><button id="gitOff">Abgleich trennen</button></div></div>
 <div id="gitSet" hidden><label>Automatisch abgleichen: GitHub-Schlüssel einfügen<input id="gitTok" type="password" autocomplete="off" placeholder="github_pat_…"></label><button id="gitOn">Abgleich einschalten</button><p id="gitSetMsg" role="status" style="margin-top:8px"></p></div>
 <div id="hand"><label>Seine Nachricht hier einfügen<textarea id="paste" rows="3" placeholder="Nachricht aus WhatsApp kopieren und einfügen"></textarea></label>
 <button id="take">Stand übernehmen</button><p id="pasteMsg" role="status" style="margin-top:8px"></p></div>
@@ -174,13 +174,13 @@ const B=[person(S.name||'Du',reps(t),g(S),total())];
 if(!p&&S.palName)B.push(person(S.palName,0,g(S),0));
 if(p)B.push(p.log?person(p.name,reps(t,p),g(p),total(p)):person(p.name,p.date===t?p.reps:0,p.date===t?p.goal:0,p.total));
 $('board').replaceChildren(...B);
-$('hello').hidden=!!S.name||!hosted;$('go').hidden=!S.name&&hosted;$('gear').hidden=lget('liegestuetz-gast')==='kumpel';$('gitInv').textContent=`Einladung für ${S.palName||S.pal?.name||'Kumpel'} kopieren`;
+$('hello').hidden=!!S.name||!hosted;$('go').hidden=!S.name&&hosted;$('gear').hidden=lget('liegestuetz-gast')==='kumpel';$('gitInv').textContent=`Einladung für ${palN()||'Kumpel'} kopieren`;
 $('msg').textContent=msg();$('wa').href='https://wa.me/?text='+encodeURIComponent(msg());
 $('streak').textContent=streak();$('total').textContent=total();
 const end=Math.max(num(S.start)+27,num(t)+6),from=Math.max(num(S.start),end-41);let h='';
 for(let i=from;i<=end;i++){const d=fromNum(i),fut=i>num(t);h+=`<button data-d="${d}" ${fut?'disabled style="opacity:.6"':''} class="${done(d)?'ok':reps(d)?'part':''} ${d===sel?'sel':''}" aria-label="${de(d)}: ${reps(d)} von ${goalOf(d)}"><b>${fut?goalOf(d):reps(d)+'/'+goalOf(d)}</b>${d.slice(8)}.${d.slice(5,7)}.</button>`}
 $('cal').innerHTML=h;$('edit').hidden=dayNo(sel)<1||sel>t;$('editLab').textContent=`Liegestütze am ${de(sel)}`;if(document.activeElement!==$('editN'))$('editN').value=reps(sel)}
-function fill(){for(const k of['name','start','first','sens','voice'])$(k).value=S[k];$('palName').value=S.palName||S.pal?.name||''}
+function fill(){for(const k of['name','start','first','sens','voice'])$(k).value=S[k];$('palName').value=palN()}
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=b.dataset.d;$('editN').blur();render()}};
 $('editSave').onclick=()=>{setLog(sel,Math.min(999,Math.max(0,Math.round(+$('editN').value||0))));save()};
 $('saveSet').onclick=()=>{const f=Math.round(+$('first').value);if(!$('start').value||!(f>=1&&f<=500)){$('setMsg').textContent='Bitte Datum und eine Zahl von 1 bis 500 eintragen.';return}
@@ -204,21 +204,23 @@ const enc=o=>{let b='';for(const c of new TextEncoder().encode(JSON.stringify(o,
 async function gh(path,opt={}){const q=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});if(q.status===404&&!opt.method)return null;if(!q.ok)throw Object.assign(Error('GitHub '+q.status),{status:q.status});return q.json()}
 const clean=o=>{const log={},t={};for(const[d,n]of Object.entries(o?.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(d)&&n>=0){log[d]=Math.min(999,Math.round(+n));t[d]=+o.t?.[d]||0}
 return{name:String(o?.name||'Kumpel').slice(0,24),start:/^\d{4}-\d\d-\d\d$/.test(o?.start)?o.start:today(),first:Math.min(500,Math.max(1,Math.round(+o?.first||1))),cu:+o?.cu||0,log,t}};
+const TEST='test.json',palN=()=>S.palName||(S.pal&&S.pal.name!=='Test'?S.pal.name:'');
 const gmsg=(s,bad)=>{$('gitMsg').textContent=s;$('note').hidden=!bad;$('note').textContent=bad?s:''};
 function gitView(){$('git').hidden=!hosted||!tok;$('gitSet').hidden=!hosted||!!tok;$('hand').hidden=!!tok}
 let busy=null,again=false,timer;
 function sync(ms=400){if(!hosted||!tok)return;clearTimeout(timer);timer=setTimeout(doSync,ms)}
 async function doSync(){if(busy){again=true;return}busy=true;$('gitMsg').textContent='Wird abgeglichen';
 try{for(let i=0;;i++)try{await step();break}catch(e){if(i<2&&(e.status===409||e.status===422))continue;throw e}
-if(S.name)gmsg(`Auf GitHub gespeichert um ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`)}
+if(S.name&&tok)gmsg(`Auf GitHub gespeichert um ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`)}
 catch(e){gmsg(e.status===401?'Der GitHub-Schlüssel ist abgelaufen oder ungültig. Bitte trennen und neu einrichten.':e.status===403||e.status===404?'GitHub lässt das Speichern nicht zu. Der Schlüssel braucht „Contents: Read and write“ für Liegestuetz-Stand.':'Gerade keine Verbindung zu GitHub. Auf dem Handy ist alles gespeichert, der Abgleich folgt später.',true)}
 busy=null;if(again){again=false;sync()}}
 async function step(){const list=(await gh('/contents/stand'))||[],mine=slug(S.name)+'.json';let sha,pal=null;
 for(const f of list.filter(f=>/^[a-z0-9-]+\.json$/.test(f.name))){const x=await gh('/contents/stand/'+f.name);if(!x)continue;let o;try{o=clean(dec(x.content))}catch{continue}
 if(S.name&&f.name===mine){sha=x.sha;S.t=S.t||{};var same=JSON.stringify(o);for(const d in o.log)if(!(d in S.log)||o.t[d]>(S.t[d]||0)){S.log[d]=o.log[d];S.t[d]=o.t[d]}if(o.cu>(S.cu||0)){S.start=o.start;S.first=o.first;S.cu=o.cu;fill()}}
-else if(f.name!==S.file){const u=Math.max(o.cu,...Object.values(o.t),0);if(!pal||u>pal.u)pal={...o,u}}}
-if(pal)S.pal=pal;const inv=lget('liegestuetz-einladung');if(inv&&!S.name){S.name=inv==='Kumpel'?'':inv;if(!S.cu&&pal){S.start=pal.start;S.first=pal.first}S.cu=Date.now();lset('liegestuetz-einladung',null)}lset(KEY,S);render();
+else if(f.name!==S.file){const u=Math.max(o.cu,...Object.values(o.t),0);if(!pal||pal.test&&f.name!==TEST||(f.name!==TEST&&u>pal.u))pal={...o,u,test:f.name===TEST}}}
+if(pal)S.pal=pal;else if(S.pal?.log)S.pal=null;const inv=lget('liegestuetz-einladung');if(inv&&!S.name){S.name=inv==='Kumpel'?'':inv;if(!S.cu&&pal){S.start=pal.start;S.first=pal.first}S.cu=Date.now();lset('liegestuetz-einladung',null)}lset(KEY,S);render();
 if(!S.name){gmsg('Trag noch deinen Namen ein, dann geht der Abgleich los.');return}
+if(S.file===TEST&&!list.some(f=>f.name===TEST)){tok=null;lset(GIT,null);gitView();gmsg('Der Test ist beendet. Du kannst diesen Tab schließen.',true);return}
 const me=clean(S),sort=o=>JSON.stringify(Object.entries(o.log).sort())+JSON.stringify(Object.entries(o.t).sort())+o.name+o.start+o.first+o.cu;
 if(!sha||sort(JSON.parse(same))!==sort(me))await gh('/contents/stand/'+mine,{method:'PUT',body:JSON.stringify({message:`${S.name}: ${reps(today())} am ${de(today())}`,content:enc(me),sha})});
 if(S.file&&S.file!==mine){const f=list.find(f=>f.name===S.file);if(f)await gh('/contents/stand/'+S.file,{method:'DELETE',body:JSON.stringify({message:'Umbenannt',sha:f.sha})})}
@@ -228,7 +230,10 @@ $('gitOn').onclick=async()=>{const T=$('gitTok').value.match(/github_pat_\w+/),o
 try{if(!await gh('')){tok=null;o.textContent='Kein Zugriff auf Liegestuetz-Stand. Gibt es das Repo, und ist es beim Schlüssel ausgewählt?';return}}catch(e){tok=null;o.textContent=e.status===401?'GitHub kennt diesen Schlüssel nicht.':'Keine Verbindung zu GitHub.';return}
 lset(GIT,tok);$('gitTok').value='';o.textContent='';gitView();render();sync(0)};
 $('gitOff').onclick=()=>{tok=null;lset(GIT,null);gitView();render()};
-$('gitInv').onclick=async()=>{try{await navigator.clipboard.writeText(`Liegestütz-Challenge\n1. Link öffnen: ${location.href.split(/[?#]/)[0]}\n2. Die letzte Zeile komplett einfügen (nicht weitergeben):\n${tok} Name: ${S.palName||S.pal?.name||'Kumpel'}`);gmsg('Einladung kopiert. Schick sie nur ihm.')}catch{gmsg('Kopieren ging nicht.')}};
+const invite=async(name,ok)=>{try{await navigator.clipboard.writeText(`Liegestütz-Challenge\n1. Link öffnen: ${location.href.split(/[?#]/)[0]}\n2. Die letzte Zeile komplett einfügen (nicht weitergeben):\n${tok} Name: ${name}`);gmsg(ok)}catch{gmsg('Kopieren ging nicht.')}};
+$('gitInv').onclick=()=>invite(palN()||'Kumpel','Einladung kopiert. Schick sie nur ihm.');
+$('testInv').onclick=()=>invite('Test','Testeinladung kopiert. Öffne sie in einem privaten Safari-Tab.');
+$('testEnd').onclick=async()=>{try{const f=await gh('/contents/stand/'+TEST);if(f)await gh('/contents/stand/'+TEST,{method:'DELETE',body:JSON.stringify({message:'Test beendet',sha:f.sha})});if(S.pal?.name==='Test')S.pal=null;lset(KEY,S);render();gmsg(f?'Testperson gelöscht.':'Es gibt gerade keine Testperson.')}catch{gmsg('Löschen ging nicht. Bitte gleich noch mal versuchen.')}};
 setInterval(()=>{if(!document.hidden&&!run)sync(0)},45000);addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!run)sync()});
 
 // Ton
